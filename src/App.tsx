@@ -105,20 +105,20 @@ function PosWorkspace({
       const data = await apiRequest<PosStateResponse>('/api/pos/state', {
         token: session.token,
       });
-      setLiveUser(data.user);
-      setProducts(data.products || []);
-      setCustomers(data.customers || []);
-      setSales(data.sales || []);
-      setChallans(data.challans || []);
-      if (data.shopSettings) setShopSettings(data.shopSettings);
-      setSmsEnabled(Boolean(data.smsEnabled));
-      setSmsSettings(data.smsSettings ?? null);
-      setSmsLogs(data.smsLogs || []);
-      setAuditLogs(data.auditLogs || []);
-      setUsers(data.users || []);
+      if (data?.user) setLiveUser(data.user);
+      if (data?.products) setProducts(data.products);
+      if (data?.customers) setCustomers(data.customers);
+      if (data?.sales) setSales(data.sales);
+      if (data?.challans) setChallans(data.challans);
+      if (data?.shopSettings) setShopSettings(data.shopSettings);
+      setSmsEnabled(Boolean(data?.smsEnabled));
+      setSmsSettings(data?.smsSettings ?? null);
+      if (data?.smsLogs) setSmsLogs(data.smsLogs);
+      if (data?.auditLogs) setAuditLogs(data.auditLogs);
+      if (data?.users) setUsers(data.users);
     } catch (err) {
       const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('সেশন') || msg.includes('লগিন') || msg.includes('নিষ্ক্রিয়')) {
+      if (msg.includes('সেশন শেষ') || msg.includes('অ্যাকাউন্টটি নিষ্ক্রিয়')) {
         onSignOut();
       }
     }
@@ -128,8 +128,25 @@ function PosWorkspace({
     void refreshState();
   }, [refreshState]);
 
-  // Real-time SSE sync over authenticated fetch stream
+  // Real-time synchronization:
+  // 1. Storage events for multi-tab synchronization in static cPanel deployment
+  // 2. Network SSE ONLY when running full-stack dev server (never in static mock mode)
   useEffect(() => {
+    function handleStorageChange(e: StorageEvent) {
+      if (e.key === 'voltgrid_pos_store_v2') {
+        void refreshState();
+      }
+    }
+    window.addEventListener('storage', handleStorageChange);
+
+    // If running in static cPanel mode with mock static token, do NOT attempt network fetch to /api/events!
+    // Apache mod_security on cPanel returns 403 on non-existent endpoints which causes unwanted logouts.
+    if (session.token.startsWith('mock-static-token-')) {
+      return () => {
+        window.removeEventListener('storage', handleStorageChange);
+      };
+    }
+
     let closed = false;
     let controller = new AbortController();
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -143,11 +160,8 @@ function PosWorkspace({
           signal: controller.signal,
         });
         if (!res.ok || !res.body) {
-          if (res.status === 401 || res.status === 403) {
-            onSignOut();
-            return;
-          }
-          throw new Error(`SSE HTTP ${res.status}`);
+          // Do NOT call onSignOut() on SSE stream failure! Network drops should never log user out.
+          return;
         }
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
@@ -177,7 +191,7 @@ function PosWorkspace({
       if (!closed) {
         reconnectTimer = setTimeout(() => {
           void connectSse();
-        }, 3000);
+        }, 5000);
       }
     }
 
@@ -185,10 +199,11 @@ function PosWorkspace({
 
     return () => {
       closed = true;
+      window.removeEventListener('storage', handleStorageChange);
       if (reconnectTimer) clearTimeout(reconnectTimer);
       controller.abort();
     };
-  }, [session.token, refreshState, onSignOut]);
+  }, [session.token, refreshState]);
 
   const pendingChallanCount = useMemo(
     () =>

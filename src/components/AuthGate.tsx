@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BatteryCharging, Check, Lock, ShieldCheck, User as UserIcon } from 'lucide-react';
-import { apiRequest } from '../lib/apiClient';
+import { apiRequest, getSessionUser, setSessionUser } from '../lib/apiClient';
 import type { AppUser, AuthSession } from '../lib/types';
 
 interface AuthGateProps {
@@ -10,9 +10,15 @@ interface AuthGateProps {
 export function AuthGate({ children }: AuthGateProps) {
   const [statusLoading, setStatusLoading] = useState(true);
   const [needsInitialSetup, setNeedsInitialSetup] = useState(false);
-  const [session, setSession] = useState<AuthSession | null>(null);
+  const [session, setSession] = useState<AuthSession | null>(() => {
+    const saved = getSessionUser();
+    if (saved && saved.active) {
+      return { token: 'mock-static-token-' + saved.id, user: saved };
+    }
+    return null;
+  });
 
-  const [username, setUsername] = useState('admin');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
@@ -31,7 +37,11 @@ export function AuthGate({ children }: AuthGateProps) {
         }>('/api/auth/status');
         if (active) {
           setNeedsInitialSetup(res.needsInitialSetup);
-          setUsername(res.defaultUsername || 'admin');
+          if (res.needsInitialSetup && res.defaultUsername) {
+            setUsername(res.defaultUsername);
+          } else {
+            setUsername('');
+          }
         }
       } catch (err) {
         if (active) {
@@ -68,6 +78,7 @@ export function AuthGate({ children }: AuthGateProps) {
         }
       );
       setNeedsInitialSetup(false);
+      setSessionUser(res.user);
       setSession({ token: res.token, user: res.user });
       setPassword('');
       setConfirmPassword('');
@@ -95,6 +106,7 @@ export function AuthGate({ children }: AuthGateProps) {
           body: { username: username.trim(), password },
         }
       );
+      setSessionUser(res.user);
       setSession({ token: res.token, user: res.user });
       setPassword('');
     } catch (err) {
@@ -105,7 +117,9 @@ export function AuthGate({ children }: AuthGateProps) {
   }
 
   function handleSignOut() {
+    setSessionUser(null);
     setSession(null);
+    setUsername('');
     setPassword('');
     setError('');
     setInfoNotice('');
@@ -316,7 +330,8 @@ export function AuthGate({ children }: AuthGateProps) {
                     required
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="Username"
+                    placeholder="ইউজারনেম লিখুন (Username)"
+                    autoComplete="username"
                     className="w-full bg-transparent text-sm text-white placeholder:text-white/75 focus:outline-none"
                   />
                 </div>
@@ -328,7 +343,8 @@ export function AuthGate({ children }: AuthGateProps) {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Password"
+                    placeholder="পাসওয়ার্ড লিখুন (Password)"
+                    autoComplete="current-password"
                     className="w-full bg-transparent text-sm text-white placeholder:text-white/75 focus:outline-none"
                   />
                 </div>

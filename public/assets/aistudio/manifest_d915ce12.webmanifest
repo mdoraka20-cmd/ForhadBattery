@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "ইমন টাইলস এন্ড স্যানিটারি - Tiles & Sanitary Billing",
+  "short_name": "ইমন টাইলস",
+  "description": "ইমন টাইলস এন্ড স্যানিটারি — টাইলস, স্যানিটারি ও সাধারণ পণ্য ইনভেন্টরি এবং বিলিং সফটওয়্যার (Invoice, Challan, Customer, Product, Pay Receipt, Reports)",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff5f7",
+  "theme_color": "#db2777",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

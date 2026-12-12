@@ -4,6 +4,7 @@ import {
   Database,
   Download,
   Edit3,
+  FileArchive,
   KeyRound,
   MessageSquare,
   RotateCcw,
@@ -1340,8 +1341,48 @@ export function AdminPanel({
 
       {/* TAB 3: Backup & Restore */}
       {subTab === 'backup' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+        <div className="space-y-6">
+          {/* Direct cPanel Deploy Card */}
+          <div className="bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-300 rounded-xl p-6 space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold">
+                  <FileArchive className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    cPanel হোস্টিং ডেপ্লয়মেন্ট প্যাকেজ (forhadbattery.orsit.xyz)
+                  </h3>
+                  <p className="text-xs text-slate-600">
+                    সরাসরি cPanel File Manager-এ এক্সট্র্যাক্ট করার জন্য প্রস্তুত জিপ ফাইল (Node.js ছাড়া সরাসরি রান হবে)
+                  </p>
+                </div>
+              </div>
+              <a
+                href="./forhadbattery_cpanel_deploy.zip"
+                download="forhadbattery_cpanel_deploy.zip"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition-colors shadow-sm cursor-pointer"
+              >
+                <Download className="w-4 h-4" />
+                <span>cPanel Deploy ZIP ডাউনলোড করুন</span>
+              </a>
+            </div>
+
+            <div className="bg-white/80 border border-amber-200 rounded-lg p-4 text-xs space-y-2 text-slate-700">
+              <div className="font-semibold text-slate-900">কিভাবে cPanel-এ ডেপ্লয় করবেন:</div>
+              <ol className="list-decimal list-inside space-y-1 text-slate-600">
+                <li>উপরের বাটনে ক্লিক করে <span className="font-mono font-bold text-slate-800">forhadbattery_cpanel_deploy.zip</span> ডাউনলোড করুন।</li>
+                <li>cPanel-এ লগইন করে <span className="font-semibold text-slate-800">File Manager</span> ওপেন করুন।</li>
+                <li><span className="font-mono font-bold text-slate-800">forhadbattery.orsit.xyz</span> ফোল্ডারে প্রবেশ করে জিপ ফাইলটি আপলোড করুন।</li>
+                <li>জিপ ফাইলের ওপর মাউস রাইট ক্লিক করে <span className="font-semibold text-slate-800">"Extract"</span> নির্বাচন করুন।</li>
+                <li>ফাইলগুলো এক্সট্র্যাক্ট হয়ে <span className="font-mono text-slate-800">.htaccess, index.html, manifest.webmanifest, sw.js, icon.svg, assets/</span> সরাসরি ফোল্ডারে বসে যাবে।</li>
+                <li>ব্রাউজারে <span className="font-mono font-bold text-blue-600">https://forhadbattery.orsit.xyz</span> ওপেন করলেই সাইট লাইভ! (লগইন: <span className="font-mono font-semibold">admin</span> / <span className="font-mono font-semibold">admin</span>)</li>
+              </ol>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
             <div className="flex items-center gap-2.5">
               <Download className="w-5 h-5 text-slate-900" />
               <h3 className="text-base font-bold text-slate-900">সম্পূর্ণ ডাটাবেজ ব্যাকআপ</h3>
@@ -1396,6 +1437,7 @@ export function AdminPanel({
               <Upload className="w-4 h-4" />
               <span>{restoring ? 'রিস্টোর হচ্ছে...' : 'রিস্টোর শুরু করুন'}</span>
             </button>
+            </div>
           </div>
         </div>
       )}

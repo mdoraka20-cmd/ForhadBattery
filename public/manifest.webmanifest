@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "VoltGrid Battery POS — ব্যাটারি শপ পস ও স্টক ম্যানেজমেন্ট",
+  "short_name": "VoltGrid POS",
+  "description": "ব্যাটারির দোকানের জন্য রিয়েল-টাইম POS, স্টক ম্যানেজমেন্ট, বিক্রির হিসাব, কাস্টমার ডাটাবেজ, SMS API ও চালান সিস্টেম",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

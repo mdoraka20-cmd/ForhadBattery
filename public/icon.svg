@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="128" fill="#0f172a"/>
+  <!-- Battery body -->
+  <rect x="96" y="160" width="288" height="208" rx="28" stroke="#38bdf8" stroke-width="24" fill="#1e293b"/>
+  <!-- Battery terminal terminal cap -->
+  <path d="M400 224h20c8.8 0 16 7.2 16 16v64c0 8.8-7.2 16-16 16h-20V224z" fill="#38bdf8"/>
+  <!-- Lightning bolt / energy charge -->
+  <path d="M260 196l-52 76h48l-20 64 68-84h-44l20-56z" fill="#f59e0b" stroke="#f59e0b" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Plus / Minus indicators -->
+  <circle cx="152" cy="208" r="16" fill="#38bdf8"/>
+  <rect x="142" y="205" width="20" height="6" rx="3" fill="#0f172a"/>
+  <rect x="149" y="198" width="6" height="20" rx="3" fill="#0f172a"/>
+  <circle cx="152" cy="320" r="16" fill="#64748b"/>
+  <rect x="142" y="317" width="20" height="6" rx="3" fill="#0f172a"/>
+</svg>

@@ -60,10 +60,10 @@ export const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export const IMAGE_MAP: Record<'car' | 'ips' | 'bike' | 'solar', string> = {
-  car: '/src/assets/images/battery_car_12v_1797084363074.jpg',
-  ips: '/src/assets/images/battery_ips_tubular_1797084364953.jpg',
-  bike: '/src/assets/images/battery_bike_agm_1797084364665.jpg',
-  solar: '/src/assets/images/battery_solar_lithium_1797084364309.jpg',
+  car: './src/assets/images/battery_car_12v_1797084363074.jpg',
+  ips: './src/assets/images/battery_ips_tubular_1797084364953.jpg',
+  bike: './src/assets/images/battery_bike_agm_1797084364665.jpg',
+  solar: './src/assets/images/battery_solar_lithium_1797084364309.jpg',
 };
 
 export function getProductImageSrc(product: {

@@ -261,7 +261,19 @@ function loadLocalStore(): LocalStore {
       localStorage.setItem(STORE_KEY, JSON.stringify(initial));
       return initial;
     }
-    return JSON.parse(raw) as LocalStore;
+    const parsed = JSON.parse(raw) as Partial<LocalStore>;
+    const initial = getInitialStore();
+    return {
+      users: Array.isArray(parsed.users) && parsed.users.length > 0 ? parsed.users : initial.users,
+      products: Array.isArray(parsed.products) ? parsed.products : initial.products,
+      customers: Array.isArray(parsed.customers) ? parsed.customers : initial.customers,
+      sales: Array.isArray(parsed.sales) ? parsed.sales : initial.sales,
+      challans: Array.isArray(parsed.challans) ? parsed.challans : initial.challans,
+      shopSettings: parsed.shopSettings && typeof parsed.shopSettings === 'object' ? parsed.shopSettings : initial.shopSettings,
+      smsSettings: parsed.smsSettings ?? initial.smsSettings,
+      smsLogs: Array.isArray(parsed.smsLogs) ? parsed.smsLogs : initial.smsLogs,
+      auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : initial.auditLogs,
+    };
   } catch {
     return getInitialStore();
   }
@@ -275,7 +287,7 @@ function saveLocalStore(store: LocalStore): void {
   }
 }
 
-function getSessionUser(): AppUser | null {
+export function getSessionUser(): AppUser | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     if (!raw) return null;
@@ -285,11 +297,15 @@ function getSessionUser(): AppUser | null {
   }
 }
 
-function setSessionUser(user: AppUser | null): void {
-  if (!user) {
-    localStorage.removeItem(SESSION_KEY);
-  } else {
-    localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+export function setSessionUser(user: AppUser | null): void {
+  try {
+    if (!user) {
+      localStorage.removeItem(SESSION_KEY);
+    } else {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(user));
+    }
+  } catch {
+    // ignore
   }
 }
 
@@ -318,7 +334,7 @@ export async function apiRequest<T>(
   }
 
   if (path === '/api/auth/status' && method === 'GET') {
-    return json({ ok: true, needsInitialSetup: false, defaultUsername: 'admin' });
+    return json({ ok: true, needsInitialSetup: false, defaultUsername: '' });
   }
 
   if (path === '/api/auth/login' && method === 'POST') {

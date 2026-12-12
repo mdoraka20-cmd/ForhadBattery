@@ -655,7 +655,7 @@ async function createServer() {
     res.json({
       ok: true,
       needsInitialSetup,
-      defaultUsername,
+      defaultUsername: needsInitialSetup ? defaultUsername : '',
     });
   });
 
