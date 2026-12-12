@@ -332,68 +332,70 @@ export function CustomerDatabase({
       </div>
 
       {/* Sub-tabs: All Customers vs Due List + Bulk SMS */}
-      <div className="bg-white border border-slate-200 rounded-xl p-2 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full lg:w-auto">
           <button
             type="button"
             onClick={() => setSubTab('all')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
               subTab === 'all'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <Users className="w-4 h-4" />
-            <span>সকল কাস্টমার ({customers.length})</span>
+            <Users className="w-4 h-4 shrink-0" />
+            <span className="truncate">সকল কাস্টমার ({customers.length})</span>
           </button>
           <button
             type="button"
             onClick={() => setSubTab('due_list')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
               subTab === 'due_list'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <MessageSquare className="w-4 h-4" />
-            <span>ডিউ লিস্ট ও SMS ({customers.filter((c) => c.dueBalance > 0).length})</span>
+            <MessageSquare className="w-4 h-4 shrink-0" />
+            <span className="truncate">ডিউ ও SMS ({customers.filter((c) => c.dueBalance > 0).length})</span>
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 flex-1 justify-end">
-          <div className="relative flex-1 min-w-[200px] max-w-xs">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 flex-1 justify-end">
+          <div className="relative flex-1 min-w-0 sm:max-w-xs">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="নাম, মোবাইল বা ঠিকানা খুঁজুন..."
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
           </div>
-          {subTab === 'all' && (
-            <button
-              type="button"
-              onClick={() => setDueOnly((v) => !v)}
-              className={`px-3 py-2 text-xs font-medium rounded-lg border cursor-pointer ${
-                dueOnly
-                  ? 'bg-red-50 border-red-200 text-red-700'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-              }`}
-            >
-              শুধু বাকি কাস্টমার
-            </button>
-          )}
-          {canAddCustomer && (
-            <button
-              type="button"
-              onClick={openAdd}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>নতুন কাস্টমার</span>
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {subTab === 'all' && (
+              <button
+                type="button"
+                onClick={() => setDueOnly((v) => !v)}
+                className={`flex-1 sm:flex-none px-3 py-2.5 sm:py-2 text-xs font-medium rounded-lg border cursor-pointer whitespace-nowrap ${
+                  dueOnly
+                    ? 'bg-red-50 border-red-200 text-red-700'
+                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                শুধু বাকি কাস্টমার
+              </button>
+            )}
+            {canAddCustomer && (
+              <button
+                type="button"
+                onClick={openAdd}
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+              >
+                <Plus className="w-4 h-4" />
+                <span>নতুন কাস্টমার</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -413,7 +415,104 @@ export function CustomerDatabase({
       {/* TAB 1: All Customers */}
       {subTab === 'all' && (
         <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Mobile Customer Cards */}
+          <div className="md:hidden divide-y divide-slate-100">
+            {filtered.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-400">
+                <Users className="w-6 h-6 text-slate-300 mx-auto mb-1" />
+                কোনো কাস্টমার পাওয়া যায়নি
+              </div>
+            ) : (
+              filtered.map((c) => (
+                <div key={c.id} className="p-3.5 space-y-2.5 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <button
+                        type="button"
+                        onClick={() => setHistoryCust(c)}
+                        className="font-semibold text-sm text-slate-900 hover:underline text-left cursor-pointer"
+                      >
+                        {c.name}
+                      </button>
+                      <div className="font-mono text-slate-500">{c.phone}</div>
+                      {(c.vehicleOrUse || c.address) && (
+                        <div className="text-[11px] text-slate-500 mt-0.5">
+                          {[c.vehicleOrUse, c.address].filter(Boolean).join(' · ')}
+                        </div>
+                      )}
+                    </div>
+                    <ReceiptSeal isDue={c.dueBalance > 0} compact />
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 font-mono tabular-nums bg-slate-50 border border-slate-100 rounded-lg p-2.5">
+                    <div>
+                      <div className="text-[10px] text-slate-500 font-sans">ক্রয়</div>
+                      <div className="font-semibold text-slate-900">{c.totalPurchases} টি</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-slate-500 font-sans">মোট কেনাকাটা</div>
+                      <div className="font-semibold text-slate-900">
+                        {formatCurrency(c.totalSpent, cur)}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[10px] text-slate-500 font-sans">বাকি</div>
+                      <div
+                        className={`font-bold ${
+                          c.dueBalance > 0 ? 'text-red-600' : 'text-slate-400'
+                        }`}
+                      >
+                        {formatCurrency(c.dueBalance, cur)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setHistoryCust(c)}
+                      className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer min-h-[38px]"
+                    >
+                      <FileText className="w-3.5 h-3.5" />
+                      <span>রিপোর্ট</span>
+                    </button>
+                    {canSendSms && (
+                      <button
+                        type="button"
+                        onClick={() => openSmsModal(c)}
+                        className="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg cursor-pointer min-h-[38px]"
+                      >
+                        <MessageSquare className="w-3.5 h-3.5" />
+                        <span>SMS</span>
+                      </button>
+                    )}
+                    {canManageCustomers && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => openEdit(c)}
+                          className="p-2 text-slate-600 border border-slate-200 hover:bg-slate-100 rounded-lg cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
+                          title="এডিট"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(c)}
+                          className="p-2 text-red-500 border border-red-200 hover:bg-red-50 rounded-lg cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
+                          title="ডিলিট"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
@@ -531,8 +630,8 @@ export function CustomerDatabase({
           )}
 
           {/* 1-Click Bulk SMS Composer */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-5 space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">
                   সবাইকে এক ক্লিকে বকেয়া রিমাইন্ডার SMS
@@ -542,20 +641,20 @@ export function CustomerDatabase({
                   <span className="font-mono">({'{customer}, {due}, {shop}'})</span> দিয়ে পাঠানো হবে।
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => triggerReportPrint(setPrintingDueList)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-medium border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50 cursor-pointer whitespace-nowrap"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>ডিউ লিস্ট প্রিন্ট</span>
+                  <span>ডিউ প্রিন্ট</span>
                 </button>
                 <button
                   type="button"
                   disabled={!canSendSms || sendingBulk || dueCustomers.length === 0}
                   onClick={() => handleSendBulkSms(dueCustomers.map((c) => c.id))}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-50 cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-50 cursor-pointer whitespace-nowrap min-h-[42px]"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>
@@ -577,7 +676,7 @@ export function CustomerDatabase({
                   value={bulkTemplate}
                   onChange={(e) => setBulkTemplate(e.target.value)}
                   maxLength={LIMITS.TEMPLATE_MAX}
-                  className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                  className="w-full px-3 py-2.5 sm:py-2 text-xs border border-slate-200 rounded-lg"
                 />
               </div>
               <div className="lg:col-span-3">
@@ -585,7 +684,7 @@ export function CustomerDatabase({
                   type="button"
                   disabled={!canSendSms || sendingBulk || selectedDueIds.length === 0}
                   onClick={() => handleSendBulkSms()}
-                  className="w-full py-2 px-3 text-xs font-semibold border border-slate-300 bg-white text-slate-800 rounded-lg hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
+                  className="w-full py-2.5 sm:py-2 px-3 text-xs font-semibold border border-slate-300 bg-white text-slate-800 rounded-lg hover:bg-slate-50 disabled:opacity-50 cursor-pointer min-h-[42px]"
                 >
                   নির্বাচিত {selectedDueIds.length} জনকে পাঠান
                 </button>
@@ -611,7 +710,107 @@ export function CustomerDatabase({
                 </p>
               </div>
             )}
-            <div className="overflow-x-auto">
+
+            {/* Mobile Due Customer Cards (hidden on print & md+) */}
+            <div className="md:hidden print:hidden">
+              {dueCustomers.length > 0 && (
+                <div className="px-3.5 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
+                  <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={
+                        dueCustomers.length > 0 &&
+                        selectedDueIds.length === dueCustomers.length
+                      }
+                      onChange={(e) =>
+                        setSelectedDueIds(
+                          e.target.checked ? dueCustomers.map((c) => c.id) : []
+                        )
+                      }
+                      className="w-4 h-4 rounded border-slate-300"
+                    />
+                    <span>সব নির্বাচন করুন ({selectedDueIds.length}/{dueCustomers.length})</span>
+                  </label>
+                </div>
+              )}
+              <div className="divide-y divide-slate-100">
+                {dueCustomers.length === 0 ? (
+                  <div className="py-10 text-center text-xs text-slate-400">
+                    কোনো কাস্টমারের কাছে বকেয়া নেই
+                  </div>
+                ) : (
+                  dueCustomers.map((c) => (
+                    <div key={c.id} className="p-3.5 space-y-2.5 text-xs">
+                      <div className="flex items-start gap-2.5">
+                        <input
+                          type="checkbox"
+                          checked={selectedDueIds.includes(c.id)}
+                          onChange={() => toggleDueSelect(c.id)}
+                          className="w-4 h-4 mt-1 rounded border-slate-300 shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() => setHistoryCust(c)}
+                                className="font-semibold text-sm text-slate-900 hover:underline text-left cursor-pointer"
+                              >
+                                {c.name}
+                              </button>
+                              <div className="font-mono text-slate-500">{c.phone}</div>
+                            </div>
+                            <ReceiptSeal isDue compact />
+                          </div>
+                          {(c.vehicleOrUse || c.address) && (
+                            <div className="text-[11px] text-slate-500 mt-0.5">
+                              {[c.vehicleOrUse, c.address].filter(Boolean).join(' · ')}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-lg px-3 py-2 font-mono tabular-nums">
+                        <div>
+                          <div className="text-[10px] text-slate-500 font-sans">মোট কেনাকাটা</div>
+                          <div className="font-semibold text-slate-700">
+                            {formatCurrency(c.totalSpent, cur)}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-[10px] text-slate-500 font-sans">বাকি (DUE)</div>
+                          <div className="text-sm font-bold text-red-600">
+                            {formatCurrency(c.dueBalance, cur)}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setHistoryCust(c)}
+                          className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer min-h-[38px]"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>রিপোর্ট</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!canSendSms}
+                          onClick={() => openSmsModal(c)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-40 cursor-pointer min-h-[38px]"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>SMS পাঠান</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="hidden md:block print:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">

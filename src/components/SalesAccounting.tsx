@@ -354,29 +354,29 @@ export function SalesAccounting({
 
       {view === 'invoices' ? (
         <>
-          <div className="bg-white border border-slate-200 rounded-xl p-5">
-            <div className="flex items-center justify-between mb-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-5">
+            <div className="flex items-center justify-between mb-3 sm:mb-4">
               <h3 className="text-sm font-bold text-slate-900">গত ৭ দিনের বিক্রির হিসাব</h3>
               <span className="text-xs text-slate-500 font-mono">দৈনিক বিক্রয় (৳)</span>
             </div>
-            <div className="grid grid-cols-7 gap-3 items-end h-36 pt-4">
+            <div className="grid grid-cols-7 gap-1.5 sm:gap-3 items-end h-36 pt-4">
               {last7Days.map((day) => {
                 const pct = Math.round((day.total / maxChartVal) * 100);
                 return (
                   <div
                     key={day.date}
-                    className="flex flex-col items-center h-full justify-end gap-1.5"
+                    className="flex flex-col items-center h-full justify-end gap-1.5 min-w-0"
                   >
-                    <div className="text-[10px] font-mono tabular-nums text-slate-500">
+                    <div className="text-[9px] sm:text-[10px] font-mono tabular-nums text-slate-500 truncate max-w-full">
                       {day.total > 0 ? formatCurrency(day.total, cur) : '0'}
                     </div>
-                    <div className="w-full max-w-[42px] bg-slate-100 rounded-t-md h-24 flex items-end overflow-hidden">
+                    <div className="w-full max-w-[34px] sm:max-w-[42px] bg-slate-100 rounded-t-md h-24 flex items-end overflow-hidden">
                       <div
                         className="w-full bg-slate-900 rounded-t-md transition-all"
                         style={{ height: `${Math.max(day.total > 0 ? 8 : 0, pct)}%` }}
                       />
                     </div>
-                    <div className="text-[11px] font-mono text-slate-600">{day.label}</div>
+                    <div className="text-[10px] sm:text-[11px] font-mono text-slate-600">{day.label}</div>
                   </div>
                 );
               })}
@@ -384,10 +384,10 @@ export function SalesAccounting({
           </div>
 
           {/* Search & Filters */}
-          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-                <div className="relative flex-1 min-w-[210px] max-w-md">
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1">
+                <div className="relative flex-1 min-w-0 sm:max-w-md">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
@@ -400,15 +400,15 @@ export function SalesAccounting({
                           ? 'কাস্টমারের নাম লিখুন...'
                           : searchBy === 'phone'
                             ? 'মোবাইল নাম্বার লিখুন...'
-                            : 'নাম, মোবাইল নাম্বার বা ইনভয়েস নাম্বার দিয়ে খুঁজুন...'
+                            : 'নাম, মোবাইল নাম্বার বা ইনভয়েস নাম্বার...'
                     }
-                    className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
                   />
                 </div>
                 <select
                   value={searchBy}
                   onChange={(e) => setSearchBy(e.target.value as SearchBy)}
-                  className="px-3 py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white text-slate-700"
+                  className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white text-slate-700"
                 >
                   <option value="all">সব (নাম / নাম্বার / ইনভয়েস)</option>
                   <option value="invoice">শুধু ইনভয়েস নাম্বার</option>
@@ -424,7 +424,7 @@ export function SalesAccounting({
                       key={r}
                       type="button"
                       onClick={() => applyDatePreset(r)}
-                      className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap shrink-0 ${
+                      className={`px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap shrink-0 ${
                         dateRange === r ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
                       }`}
                     >
@@ -438,7 +438,7 @@ export function SalesAccounting({
                       key={st}
                       type="button"
                       onClick={() => setStatusFilter(st)}
-                      className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap shrink-0 ${
+                      className={`px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap shrink-0 ${
                         statusFilter === st ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
                       }`}
                     >
@@ -455,23 +455,23 @@ export function SalesAccounting({
                 <button
                   type="button"
                   onClick={() => triggerReportPrint(setPrintingInvoices)}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
                 >
                   <Printer className="w-3.5 h-3.5" />
-                  <span>ইনভয়েস লিস্ট প্রিন্ট</span>
+                  <span>ইনভয়েস প্রিন্ট</span>
                 </button>
               </div>
             </div>
 
             {/* Date-to-Date Search Bar */}
-            <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="pt-3 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
                 <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
                   <Calendar className="w-3.5 h-3.5 text-slate-500" />
                   <span>তারিখ থেকে তারিখ (Date to Date):</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+                  <label className="flex flex-col sm:inline-flex sm:flex-row sm:items-center gap-1 text-xs text-slate-500">
                     <span>শুরু</span>
                     <input
                       type="date"
@@ -481,11 +481,11 @@ export function SalesAccounting({
                         setFromDate(val);
                         setDateRange(val || toDate ? 'custom' : 'all');
                       }}
-                      className="px-2.5 py-1.5 text-xs font-mono border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                      className="w-full sm:w-auto px-2.5 py-2 sm:py-1.5 text-xs font-mono border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                     />
                   </label>
-                  <span className="text-xs text-slate-400">—</span>
-                  <label className="inline-flex items-center gap-1.5 text-xs text-slate-500">
+                  <span className="hidden sm:inline text-xs text-slate-400">—</span>
+                  <label className="flex flex-col sm:inline-flex sm:flex-row sm:items-center gap-1 text-xs text-slate-500">
                     <span>শেষ</span>
                     <input
                       type="date"
@@ -495,14 +495,14 @@ export function SalesAccounting({
                         setToDate(val);
                         setDateRange(fromDate || val ? 'custom' : 'all');
                       }}
-                      className="px-2.5 py-1.5 text-xs font-mono border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                      className="w-full sm:w-auto px-2.5 py-2 sm:py-1.5 text-xs font-mono border border-slate-200 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                     />
                   </label>
                   {(fromDate || toDate || dateRange !== 'all') && (
                     <button
                       type="button"
                       onClick={() => applyDatePreset('all')}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
+                      className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <X className="w-3.5 h-3.5" />
                       <span>তারিখ মুছুন</span>
@@ -511,7 +511,7 @@ export function SalesAccounting({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600 font-mono tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 font-mono tabular-nums">
                 <span>পাওয়া গেছে: {filtered.length} টি</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span>মোট: {formatCurrency(filteredTotals.total, cur)}</span>
@@ -539,7 +539,98 @@ export function SalesAccounting({
                 </p>
               </div>
             )}
-            <div className="overflow-x-auto">
+            {/* Mobile Invoice Cards (hidden on print & md+) */}
+            <div className="md:hidden print:hidden divide-y divide-slate-100">
+              {filtered.length === 0 ? (
+                <div className="py-10 text-center text-xs text-slate-400">কোনো ইনভয়েস পাওয়া যায়নি</div>
+              ) : (
+                filtered.map((s) => (
+                  <div key={s.id} className="p-3.5 space-y-2.5 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewSale(s)}
+                          className="font-mono font-bold text-slate-900 text-sm hover:underline cursor-pointer text-left"
+                        >
+                          {s.invoiceNo}
+                        </button>
+                        <div className="font-mono text-[11px] text-slate-500">{s.saleDate}</div>
+                      </div>
+                      <ReceiptSeal isDue={s.dueAmount > 0} compact />
+                    </div>
+
+                    <div>
+                      <span className="font-semibold text-slate-900">{s.customerName}</span>
+                      {s.customerPhone && (
+                        <span className="font-mono text-slate-500"> · {s.customerPhone}</span>
+                      )}
+                    </div>
+
+                    <div className="text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-2 space-y-0.5">
+                      {s.items.map((it, idx) => (
+                        <div key={idx}>
+                          <span className="font-mono font-semibold">{it.qty}×</span> {it.name}
+                          {it.serialNo ? ` (${it.serialNo})` : ''}
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 font-mono tabular-nums pt-0.5">
+                      <div>
+                        <div className="text-[10px] text-slate-500 font-sans">মোট বিল</div>
+                        <div className="font-bold text-slate-900">{formatCurrency(s.total, cur)}</div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] text-slate-500 font-sans">জমা</div>
+                        <div className="font-semibold text-emerald-700">{formatCurrency(s.paidAmount, cur)}</div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-[10px] text-slate-500 font-sans">বাকি</div>
+                        <div className={`font-bold ${s.dueAmount > 0 ? 'text-red-600' : 'text-slate-400'}`}>
+                          {formatCurrency(s.dueAmount, cur)}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                      {s.dueAmount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCollectSale(s);
+                            setCollectAmount(String(s.dueAmount));
+                          }}
+                          className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded-lg hover:bg-amber-100 cursor-pointer min-h-[38px]"
+                        >
+                          <Banknote className="w-3.5 h-3.5" />
+                          <span>আদায়</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setEditingSale(s)}
+                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-amber-800 hover:bg-amber-50 border border-amber-200 rounded-lg cursor-pointer min-h-[38px]"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>এডিট</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewSale(s)}
+                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold border border-slate-200 text-slate-800 hover:bg-slate-100 rounded-lg cursor-pointer min-h-[38px]"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        <span>রিসিট</span>
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Desktop & Print Table */}
+            <div className="hidden md:block print:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
@@ -653,23 +744,23 @@ export function SalesAccounting({
         /* CUSTOMER TRANSACTION REPORT VIEW */
         <div className="space-y-6">
           {/* Customer Report Filters */}
-          <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
-              <div className="relative flex-1 min-w-[200px] max-w-xs">
+          <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
+              <div className="relative flex-1 min-w-0 sm:max-w-xs">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={custQuery}
                   onChange={(e) => setCustQuery(e.target.value)}
                   placeholder="কাস্টমার নাম, নাম্বার বা ইনভয়েস..."
-                  className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
                 />
               </div>
 
               <select
                 value={selectedCustomerKey}
                 onChange={(e) => setSelectedCustomerKey(e.target.value)}
-                className="px-3 py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white text-slate-800 max-w-xs"
+                className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white text-slate-800 sm:max-w-xs"
               >
                 <option value="all">সকল কাস্টমারের ট্রান্সেকশান</option>
                 {customerSummaries.map((c) => (
@@ -679,13 +770,13 @@ export function SalesAccounting({
                 ))}
               </select>
 
-              <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+              <div className="grid grid-cols-3 sm:flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
                 {(['all', 'paid', 'due'] as const).map((st) => (
                   <button
                     key={st}
                     type="button"
                     onClick={() => setCustStatusFilter(st)}
-                    className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-medium rounded-md cursor-pointer ${
                       custStatusFilter === st
                         ? 'bg-white text-slate-900 shadow-xs'
                         : 'text-slate-600'
@@ -700,7 +791,7 @@ export function SalesAccounting({
             <button
               type="button"
               onClick={() => triggerReportPrint(setPrintingCustReport)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer"
+              className="w-full lg:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer whitespace-nowrap"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>রিপোর্ট প্রিন্ট করুন</span>
@@ -749,16 +840,60 @@ export function SalesAccounting({
             {/* Customer Summary Overview (when viewing all customers) */}
             {selectedCustomerKey === 'all' && (
               <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-                <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-bold text-slate-900">
                     <Users className="w-4 h-4" />
                     <span>কাস্টমার ভিত্তিক লেনদেন সারাংশ ({customerSummaries.length} জন)</span>
                   </div>
                   <span className="text-[11px] text-slate-500 no-print">
-                    বিস্তারিত দেখতে কাস্টমারের নামের ওপর ক্লিক করুন
+                    বিস্তারিত দেখতে নামের ওপর ট্যাপ করুন
                   </span>
                 </div>
-                <div className="overflow-x-auto">
+
+                {/* Mobile Cards */}
+                <div className="md:hidden print:hidden divide-y divide-slate-100">
+                  {customerSummaries.length === 0 ? (
+                    <div className="py-8 text-center text-xs text-slate-400">কোনো কাস্টমার পাওয়া যায়নি</div>
+                  ) : (
+                    customerSummaries.map((c) => (
+                      <div key={c.key} className="p-3.5 space-y-2 text-xs">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedCustomerKey(c.key)}
+                              className="font-semibold text-slate-900 text-sm hover:underline text-left cursor-pointer"
+                            >
+                              {c.name}
+                            </button>
+                            <div className="font-mono text-slate-500">
+                              {c.phone || '—'} · {c.invoiceCount} টি ইনভয়েস
+                            </div>
+                          </div>
+                          <ReceiptSeal isDue={c.totalDue > 0} compact />
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 font-mono tabular-nums">
+                          <div>
+                            <div className="text-[10px] text-slate-500 font-sans">মোট বিল</div>
+                            <div className="font-semibold">{formatCurrency(c.totalBilled, cur)}</div>
+                          </div>
+                          <div>
+                            <div className="text-[10px] text-slate-500 font-sans">মোট জমা</div>
+                            <div className="text-emerald-700 font-semibold">{formatCurrency(c.totalPaid, cur)}</div>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-[10px] text-slate-500 font-sans">বকেয়া</div>
+                            <div className={`font-bold ${c.totalDue > 0 ? 'text-red-600' : 'text-slate-400'}`}>
+                              {formatCurrency(c.totalDue, cur)}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                <div className="hidden md:block print:block overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
@@ -820,7 +955,7 @@ export function SalesAccounting({
 
             {/* Detailed Invoice Ledger */}
             <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+              <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
                 <span className="text-xs font-bold text-slate-900">
                   ট্রান্সেকশান বিবরণী ({customerReportSales.length} টি লেনদেন)
                 </span>
@@ -834,7 +969,74 @@ export function SalesAccounting({
                   </button>
                 )}
               </div>
-              <div className="overflow-x-auto">
+
+              {/* Mobile Ledger Cards */}
+              <div className="md:hidden print:hidden divide-y divide-slate-100">
+                {customerReportSales.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-slate-400">কোনো ট্রান্সেকশান পাওয়া যায়নি</div>
+                ) : (
+                  customerReportSales.map((s) => (
+                    <div key={s.id} className="p-3.5 space-y-2 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="font-mono font-bold text-slate-900">{s.invoiceNo}</div>
+                          <div className="font-mono text-[11px] text-slate-500">{s.saleDate}</div>
+                        </div>
+                        <ReceiptSeal isDue={s.dueAmount > 0} compact />
+                      </div>
+                      <div>
+                        <span className="font-semibold text-slate-900">{s.customerName}</span>
+                        {s.customerPhone && (
+                          <span className="font-mono text-slate-500"> · {s.customerPhone}</span>
+                        )}
+                      </div>
+                      <div className="text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-2">
+                        {s.items.map((it) => `${it.qty}× ${it.name}`).join(', ')}
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 font-mono tabular-nums">
+                        <div>
+                          <div className="text-[10px] text-slate-500 font-sans">মোট</div>
+                          <div className="font-semibold">{formatCurrency(s.total, cur)}</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px] text-slate-500 font-sans">জমা</div>
+                          <div className="text-emerald-700 font-semibold">{formatCurrency(s.paidAmount, cur)}</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-[10px] text-slate-500 font-sans">বাকি</div>
+                          <div className={`font-bold ${s.dueAmount > 0 ? 'text-red-600' : 'text-slate-400'}`}>
+                            {formatCurrency(s.dueAmount, cur)}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-end gap-2 pt-1">
+                        {s.dueAmount > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCollectSale(s);
+                              setCollectAmount(String(s.dueAmount));
+                            }}
+                            className="px-3 py-1.5 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded-lg hover:bg-amber-100 cursor-pointer"
+                          >
+                            আদায়
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setPreviewSale(s)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          <span>রিসিট</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <div className="hidden md:block print:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">

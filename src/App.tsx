@@ -228,7 +228,7 @@ function PosWorkspace({
   const activeLabel = visibleNav.find((n) => n.id === activeTab)?.label || 'POS';
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen bg-slate-50 flex overflow-x-hidden">
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-64 md:flex-col bg-slate-900 text-white shrink-0">
         <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-800">
@@ -296,20 +296,24 @@ function PosWorkspace({
             className="fixed inset-0 bg-slate-900/50"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-64 bg-slate-900 text-white flex flex-col h-full z-10">
-            <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800">
-              <span className="font-display font-bold text-base truncate">
-                {shopSettings.shopName}
-              </span>
+          <aside className="relative w-72 max-w-[85vw] bg-slate-900 text-white flex flex-col h-full z-10">
+            <div className="h-14 px-4 flex items-center justify-between border-b border-slate-800">
+              <div className="flex items-center gap-2 min-w-0">
+                <BatteryCharging className="w-4 h-4 text-amber-400 shrink-0" />
+                <span className="font-display font-bold text-sm truncate">
+                  {shopSettings.shopName}
+                </span>
+              </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-white"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white"
+                aria-label="Close menu"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 p-3 space-y-1">
+            <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
               {visibleNav.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -321,7 +325,7 @@ function PosWorkspace({
                       setActiveTab(item.id);
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-medium rounded-lg ${
+                    className={`w-full min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-medium rounded-lg ${
                       active ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'
                     }`}
                   >
@@ -334,11 +338,17 @@ function PosWorkspace({
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-slate-800">
+            <div className="p-4 border-t border-slate-800 space-y-3">
+              <div className="text-xs">
+                <div className="font-semibold text-white truncate">{liveUser.name}</div>
+                <div className="font-mono text-[11px] text-slate-400 truncate">
+                  {liveUser.role === 'admin' ? 'Admin' : 'Staff'} · @{liveUser.username}
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={onSignOut}
-                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium bg-slate-800 text-slate-200 rounded-lg"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium bg-slate-800 text-slate-200 rounded-lg"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>লগআউট</span>
@@ -350,22 +360,22 @@ function PosWorkspace({
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-8 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="h-14 sm:h-16 bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between gap-3 sm:gap-6 shrink-0 no-print">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="md:hidden p-2 -ml-2 text-slate-600 hover:text-slate-900"
+              className="md:hidden min-h-[44px] min-w-[44px] flex items-center justify-center -ml-2 text-slate-600 hover:text-slate-900"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <h1 className="font-display text-lg font-bold text-slate-900 truncate whitespace-nowrap">
+            <h1 className="font-display text-base sm:text-lg font-bold text-slate-900 truncate whitespace-nowrap">
               {activeLabel}
             </h1>
           </div>
 
-          <div className="hidden sm:flex items-center gap-3 text-xs text-slate-500 whitespace-nowrap shrink-0">
+          <div className="hidden lg:flex items-center gap-3 text-xs text-slate-500 whitespace-nowrap shrink-0">
             <span>রিয়েল-টাইম সিংক</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono">{pendingChallanCount} পেন্ডিং চালান</span>
@@ -387,7 +397,7 @@ function PosWorkspace({
               <button
                 type="button"
                 onClick={() => setActiveTab('pos')}
-                className="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3.5 sm:px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 নতুন বিল
               </button>
@@ -395,7 +405,7 @@ function PosWorkspace({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-3 sm:p-6 pb-20 md:pb-6 max-w-[1440px] w-full mx-auto min-w-0">
           {activeTab === 'pos' && hasPerm('pos') && (
             <PosTerminal
               session={effectiveSession}
@@ -460,6 +470,64 @@ function PosWorkspace({
           )}
         </main>
       </div>
+
+      {/* Fixed Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="মোবাইল ন্যাভিগেশন"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 md:hidden pb-safe no-print"
+      >
+        <div
+          className="grid h-14 items-center"
+          style={{
+            gridTemplateColumns: `repeat(${Math.min(4, visibleNav.length) + 1}, minmax(0, 1fr))`,
+          }}
+        >
+          {visibleNav.slice(0, 4).map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            const shortLabel =
+              item.id === 'pos'
+                ? 'POS'
+                : item.id === 'challan'
+                  ? 'চালান'
+                  : item.id === 'stock'
+                    ? 'স্টক'
+                    : item.id === 'sales'
+                      ? 'ইনভয়েস'
+                      : item.id === 'customers'
+                        ? 'কাস্টমার'
+                        : 'এডমিন';
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`relative h-full flex flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
+                  active ? 'text-slate-900 font-semibold' : 'text-slate-500'
+                }`}
+              >
+                <div className="relative">
+                  <Icon className="w-5 h-5" />
+                  {item.id === 'challan' && pendingChallanCount > 0 && (
+                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-mono font-bold flex items-center justify-center">
+                      {pendingChallanCount}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] leading-none truncate max-w-full">{shortLabel}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="h-full flex flex-col items-center justify-center gap-0.5 px-1 text-slate-600"
+          >
+            <Menu className="w-5 h-5" />
+            <span className="text-[10px] leading-none">মেনু</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

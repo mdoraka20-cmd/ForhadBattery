@@ -152,9 +152,9 @@ export function AuthGate({ children }: AuthGateProps) {
         </svg>
 
         {/* Centered Vertical Card */}
-        <div className="relative z-10 w-full max-w-[420px] rounded-2xl overflow-hidden shadow-2xl bg-white">
+        <div className="relative z-10 w-full max-w-[420px] rounded-2xl overflow-hidden shadow-2xl bg-white my-2">
           {/* Top Purple Geometric Header */}
-          <div className="relative h-64 bg-gradient-to-b from-[#4f2282] via-[#471d76] to-[#3c1567] px-6 pt-6 pb-4 flex flex-col justify-between overflow-hidden select-none">
+          <div className="relative h-44 sm:h-64 bg-gradient-to-b from-[#4f2282] via-[#471d76] to-[#3c1567] px-5 sm:px-6 pt-5 sm:pt-6 pb-4 flex flex-col justify-between overflow-hidden select-none">
             <div className="absolute -top-10 -left-8 w-44 h-44 rounded-full bg-white/[0.06]" />
             <div className="absolute top-12 right-6 w-36 h-36 rounded-full bg-white/[0.06]" />
             <div className="absolute -bottom-10 left-20 w-40 h-40 rounded-full bg-white/[0.05]" />
@@ -233,8 +233,8 @@ export function AuthGate({ children }: AuthGateProps) {
           </div>
 
           {/* Bottom White Form Area */}
-          <div className="bg-white px-8 py-7">
-            <h2 className="font-display text-[22px] font-normal tracking-wider text-[#5b2a8e] text-center mb-5 uppercase">
+          <div className="bg-white px-5 py-6 sm:px-8 sm:py-7">
+            <h2 className="font-display text-xl sm:text-[22px] font-normal tracking-wider text-[#5b2a8e] text-center mb-4 sm:mb-5 uppercase">
               {needsInitialSetup ? 'ADMIN SETUP' : 'USER LOGIN'}
             </h2>
 
@@ -301,7 +301,7 @@ export function AuthGate({ children }: AuthGateProps) {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-10 py-2.5 rounded-full bg-gradient-to-r from-[#6b3fa0] to-[#4a1873] text-white text-xs font-semibold tracking-widest uppercase shadow-md hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] px-10 py-2.5 rounded-full bg-gradient-to-r from-[#6b3fa0] to-[#4a1873] text-white text-xs font-semibold tracking-widest uppercase shadow-md hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
                   >
                     {submitting ? 'SAVING...' : 'CREATE ADMIN'}
                   </button>
@@ -309,7 +309,7 @@ export function AuthGate({ children }: AuthGateProps) {
               </form>
             ) : (
               <form onSubmit={handleLogin} className="space-y-3.5">
-                <div className="relative flex items-center rounded-full bg-gradient-to-r from-[#65449f] to-[#4e1d78] px-4 py-2.5 shadow-sm">
+                <div className="relative flex items-center min-h-[44px] rounded-full bg-gradient-to-r from-[#65449f] to-[#4e1d78] px-4 py-2.5 shadow-sm">
                   <UserIcon className="w-4 h-4 text-white/90 shrink-0 mr-3" />
                   <input
                     type="text"
@@ -321,7 +321,7 @@ export function AuthGate({ children }: AuthGateProps) {
                   />
                 </div>
 
-                <div className="relative flex items-center rounded-full bg-gradient-to-r from-[#65449f] to-[#4e1d78] px-4 py-2.5 shadow-sm">
+                <div className="relative flex items-center min-h-[44px] rounded-full bg-gradient-to-r from-[#65449f] to-[#4e1d78] px-4 py-2.5 shadow-sm">
                   <Lock className="w-4 h-4 text-white/90 shrink-0 mr-3" />
                   <input
                     type="password"
@@ -337,7 +337,7 @@ export function AuthGate({ children }: AuthGateProps) {
                   <button
                     type="button"
                     onClick={() => setRememberMe((v) => !v)}
-                    className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-700 cursor-pointer"
+                    className="inline-flex items-center gap-2 min-h-[36px] text-slate-500 hover:text-slate-700 cursor-pointer"
                   >
                     <span
                       className={`w-4 h-4 rounded-full flex items-center justify-center transition-colors ${
@@ -358,7 +358,7 @@ export function AuthGate({ children }: AuthGateProps) {
                         'পাসওয়ার্ড ভুলে গেলে অ্যাডমিন প্যানেল থেকে পাসওয়ার্ড রিসেট করুন অথবা Settings > Secrets থেকে ADMIN_PASSWORD পরিবর্তন করুন।'
                       )
                     }
-                    className="text-slate-400 hover:text-[#5b2a8e] transition-colors cursor-pointer"
+                    className="min-h-[36px] text-slate-400 hover:text-[#5b2a8e] transition-colors cursor-pointer"
                   >
                     Forgot password ?
                   </button>
@@ -368,7 +368,7 @@ export function AuthGate({ children }: AuthGateProps) {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-11 py-2.5 rounded-full bg-gradient-to-r from-[#6b3fa0] to-[#4a1873] text-white text-xs font-semibold tracking-widest uppercase shadow-md hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] px-11 py-2.5 rounded-full bg-gradient-to-r from-[#6b3fa0] to-[#4a1873] text-white text-xs font-semibold tracking-widest uppercase shadow-md hover:opacity-95 disabled:opacity-60 transition-opacity cursor-pointer"
                   >
                     {submitting ? 'SIGNING IN...' : 'LOGIN'}
                   </button>

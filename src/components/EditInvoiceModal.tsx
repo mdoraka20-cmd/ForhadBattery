@@ -273,11 +273,11 @@ export function EditInvoiceModal({
             </div>
 
             {availableToAdd.length > 0 && (
-              <div className="flex items-center gap-2 pt-1">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
                 <select
                   value={addProductId}
                   onChange={(e) => setAddProductId(e.target.value)}
-                  className="flex-1 px-3 py-2 border border-slate-200 rounded-lg bg-white"
+                  className="flex-1 min-w-0 px-3 py-2 border border-slate-200 rounded-lg bg-white"
                 >
                   <option value="">আরও পণ্য যোগ করতে সিলেক্ট করুন...</option>
                   {availableToAdd.map((p) => (
@@ -290,7 +290,7 @@ export function EditInvoiceModal({
                   type="button"
                   disabled={!addProductId}
                   onClick={handleAddProduct}
-                  className="px-3 py-2 bg-slate-900 text-white font-semibold rounded-lg disabled:opacity-40 cursor-pointer"
+                  className="px-3 py-2 bg-slate-900 text-white font-semibold rounded-lg disabled:opacity-40 cursor-pointer whitespace-nowrap"
                 >
                   যোগ করুন
                 </button>

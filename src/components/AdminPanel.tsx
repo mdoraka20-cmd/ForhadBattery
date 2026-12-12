@@ -695,13 +695,13 @@ export function AdminPanel({
   return (
     <div className="space-y-6">
       {/* Sub-navigation */}
-      <div className="bg-white border border-slate-200 rounded-xl p-2 flex flex-wrap items-center gap-1.5">
+      <div className="bg-white border border-slate-200 rounded-xl p-2 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5">
         {(
           [
             { id: 'users', label: 'ইউজার ও পারমিশন', icon: Shield },
             { id: 'sms', label: 'SMS API কন্ট্রোল', icon: MessageSquare },
             { id: 'backup', label: 'ব্যাকআপ ও রিস্টোর', icon: Download },
-            { id: 'reset', label: 'ডাটাবেজ রিসেট ও দোকান', icon: RotateCcw },
+            { id: 'reset', label: 'রিসেট ও দোকান', icon: RotateCcw },
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -711,14 +711,14 @@ export function AdminPanel({
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id)}
-              className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 px-3 sm:px-4 py-2.5 sm:py-2 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 active
                   ? 'bg-slate-900 text-white'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
-              <Icon className="w-4 h-4" />
-              <span>{tab.label}</span>
+              <Icon className="w-4 h-4 shrink-0" />
+              <span className="truncate">{tab.label}</span>
             </button>
           );
         })}
@@ -961,7 +961,7 @@ export function AdminPanel({
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
                             <button
                               type="button"
                               disabled={busy}
@@ -970,7 +970,7 @@ export function AdminPanel({
                                 setEditUserName(u.name);
                                 setEditUserUsername(u.username);
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-2 sm:py-1 text-xs rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
                               title="নাম ও ইউজারনেম এডিট"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
@@ -984,7 +984,7 @@ export function AdminPanel({
                                 setResetPwdTarget(u);
                                 setResetPwdValue('');
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-2 sm:py-1 text-xs rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
                               title="পাসওয়ার্ড পরিবর্তন"
                             >
                               <KeyRound className="w-3.5 h-3.5" />
@@ -995,7 +995,7 @@ export function AdminPanel({
                               type="button"
                               disabled={busy || isSelf}
                               onClick={() => handleToggleUserActive(u)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded border cursor-pointer disabled:opacity-50 ${
+                              className={`inline-flex items-center gap-1 px-2.5 py-2 sm:py-1 text-xs rounded-lg border cursor-pointer disabled:opacity-50 ${
                                 u.active
                                   ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                                   : 'bg-slate-100 border-slate-200 text-slate-600'
@@ -1019,7 +1019,7 @@ export function AdminPanel({
                                 type="button"
                                 disabled={busy}
                                 onClick={() => handleDeleteUser(u)}
-                                className="p-1.5 text-red-500 hover:bg-red-50 rounded cursor-pointer disabled:opacity-50"
+                                className="p-2 sm:p-1.5 text-red-500 border border-red-200 sm:border-transparent hover:bg-red-50 rounded-lg cursor-pointer disabled:opacity-50"
                                 title="ইউজার ডিলিট"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />

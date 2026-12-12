@@ -229,36 +229,36 @@ export function ChallanManagement({
       </div>
 
       {/* Sub-navigation & Search */}
-      <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="bg-white border border-slate-200 rounded-xl p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full lg:w-auto">
           <button
             type="button"
             onClick={() => setSubTab('pending')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
               subTab === 'pending'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <Truck className="w-4 h-4" />
-            <span>পেন্ডিং চালান ঘর ({stats.pendingOrUnlocked})</span>
+            <Truck className="w-4 h-4 shrink-0" />
+            <span className="truncate">পেন্ডিং ঘর ({stats.pendingOrUnlocked})</span>
           </button>
           <button
             type="button"
             onClick={() => setSubTab('history')}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
+            className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2.5 sm:py-2 text-xs font-semibold rounded-lg cursor-pointer transition-colors ${
               subTab === 'history'
                 ? 'bg-slate-900 text-white'
                 : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <ClipboardCheck className="w-4 h-4" />
-            <span>ডেলিভারি চালানের তালিকা ({challans.length})</span>
+            <ClipboardCheck className="w-4 h-4 shrink-0" />
+            <span className="truncate">চালান তালিকা ({challans.length})</span>
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 flex-1 justify-end min-w-[240px]">
-          <div className="relative flex-1 min-w-[200px] max-w-xs">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 flex-1 justify-end">
+          <div className="relative flex-1 min-w-0 sm:max-w-xs">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -269,16 +269,16 @@ export function ChallanManagement({
                   ? 'ইনভয়েস নং, নাম বা মোবাইল...'
                   : 'চালান নং, ইনভয়েস, নাম বা মোবাইল...'
               }
-              className="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
           </div>
 
           {subTab === 'pending' ? (
-            <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+            <div className="grid grid-cols-2 sm:flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
               <button
                 type="button"
                 onClick={() => setPendingFilter('pending_only')}
-                className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-medium rounded-md cursor-pointer ${
                   pendingFilter === 'pending_only'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600'
@@ -289,7 +289,7 @@ export function ChallanManagement({
               <button
                 type="button"
                 onClick={() => setPendingFilter('all_invoices')}
-                className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1.5 sm:py-1 text-xs font-medium rounded-md cursor-pointer ${
                   pendingFilter === 'all_invoices'
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600'
@@ -303,7 +303,7 @@ export function ChallanManagement({
               <select
                 value={historyTypeFilter}
                 onChange={(e) => setHistoryTypeFilter(e.target.value as typeof historyTypeFilter)}
-                className="px-3 py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white"
+                className="flex-1 sm:flex-none px-3 py-2.5 sm:py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white"
               >
                 <option value="all">সকল ধরন</option>
                 <option value="full">ফুল ডেলিভারি</option>
@@ -312,7 +312,7 @@ export function ChallanManagement({
               <button
                 type="button"
                 onClick={() => triggerReportPrint(setPrintingChallanList)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer whitespace-nowrap"
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>তালিকা প্রিন্ট</span>
@@ -360,9 +360,9 @@ export function ChallanManagement({
               return (
                 <div
                   key={sale.id}
-                  className="bg-white border border-slate-200 rounded-xl p-5 space-y-4"
+                  className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-5 space-y-3.5 sm:space-y-4"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
+                  <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3 border-b border-slate-100 pb-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <button
@@ -417,13 +417,13 @@ export function ChallanManagement({
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                       {/* 1-Click Full Delivery / Send Button (Locks once sent) */}
                       <button
                         type="button"
                         disabled={locked || busy}
                         onClick={() => handleFullDelivery(sale)}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors ${
+                        className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-xs font-semibold rounded-lg transition-colors min-h-[40px] ${
                           locked
                             ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
                             : 'bg-slate-900 text-white hover:bg-slate-800 cursor-pointer'
@@ -451,7 +451,7 @@ export function ChallanManagement({
                         type="button"
                         disabled={locked || remainingQty === 0 || busy}
                         onClick={() => openSplitModal(sale)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors ${
+                        className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-semibold rounded-lg border transition-colors min-h-[40px] ${
                           locked || remainingQty === 0
                             ? 'bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed'
                             : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-50 cursor-pointer'
@@ -465,25 +465,52 @@ export function ChallanManagement({
                       <button
                         type="button"
                         onClick={() => setEditingSale(sale)}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 cursor-pointer"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-semibold rounded-lg border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100 cursor-pointer min-h-[40px]"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
-                        <span>{locked ? 'ইনভয়েস এডিট (আনলক)' : 'ইনভয়েস এডিট'}</span>
+                        <span>{locked ? 'এডিট (আনলক)' : 'ইনভয়েস এডিট'}</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setPreviewSale(sale)}
-                        className="p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg border border-slate-200 cursor-pointer"
+                        className="p-2.5 sm:p-2 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg border border-slate-200 cursor-pointer min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
                         title="ইনভয়েস রিসিট"
                       >
-                        <Printer className="w-3.5 h-3.5" />
+                        <Printer className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Item Delivery Progress Table */}
-                  <div className="overflow-x-auto">
+                  {/* Mobile Compact Item Progress List */}
+                  <div className="sm:hidden divide-y divide-slate-100 text-xs">
+                    {sale.items.map((it, idx) => {
+                      const del = Math.max(0, Number(it.deliveredQty) || 0);
+                      const rem = Math.max(0, it.qty - del);
+                      return (
+                        <div key={`${it.productId}-${idx}`} className="py-2 first:pt-0 last:pb-0 space-y-1">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="font-medium text-slate-900">{it.name}</div>
+                            <span className="font-mono tabular-nums font-semibold text-slate-900 shrink-0">
+                              {formatCurrency(it.lineTotal, cur)}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-slate-500">
+                            <span>বিল: {it.qty}</span>
+                            <span>·</span>
+                            <span className="text-emerald-700 font-semibold">ডেলিভারি: {del}</span>
+                            <span>·</span>
+                            <span className={rem > 0 ? 'text-amber-600 font-bold' : 'text-slate-400'}>
+                              বাকি: {rem}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop Item Delivery Progress Table */}
+                  <div className="hidden sm:block overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
                         <tr className="border-b border-slate-100 text-slate-500">
@@ -551,7 +578,70 @@ export function ChallanManagement({
               </p>
             </div>
           )}
-          <div className="overflow-x-auto">
+
+          {/* Mobile Card List (hidden on print & md+) */}
+          <div className="md:hidden print:hidden divide-y divide-slate-100">
+            {filteredChallans.length === 0 ? (
+              <div className="py-10 text-center text-xs text-slate-400">
+                এখনও কোনো ডেলিভারি চালান তৈরি হয়নি
+              </div>
+            ) : (
+              filteredChallans.map((c) => (
+                <div key={c.id} className="p-3.5 space-y-2 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-mono font-bold text-slate-900">{c.challanNo}</div>
+                      <div className="font-mono text-[11px] text-slate-500">
+                        ইনভয়েস: {c.invoiceNo} · {c.deliveredAt}
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 shrink-0">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <span>ডেলিভারি হয়েছে</span>
+                    </span>
+                  </div>
+
+                  <div>
+                    <span className="font-semibold text-slate-900">{c.customerName}</span>
+                    {c.customerPhone && (
+                      <span className="font-mono text-slate-500"> · {c.customerPhone}</span>
+                    )}
+                  </div>
+
+                  <div className="bg-slate-50 border border-slate-100 rounded-lg p-2 space-y-0.5 text-slate-700">
+                    {c.items.map((it, idx) => (
+                      <div key={idx}>
+                        <span className="font-mono font-semibold">{it.qty}×</span> {it.name}
+                        {it.serialNo ? ` (${it.serialNo})` : ''}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[11px] text-slate-500">
+                      {c.deliveryType === 'full'
+                        ? 'ফুল ডেলিভারি'
+                        : c.deliveryType === 'reconfirm'
+                          ? 'আপডেট চালান'
+                          : 'ভেঙ্গে ডেলিভারি'}{' '}
+                      · {c.deliveredByName}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewChallan(c)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 rounded-lg text-slate-800 font-medium hover:bg-slate-100 cursor-pointer"
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                      <span>চালান প্রিন্ট</span>
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Desktop & Print Table */}
+          <div className="hidden md:block print:block overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">

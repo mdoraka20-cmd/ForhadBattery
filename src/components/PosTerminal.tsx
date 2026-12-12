@@ -376,11 +376,11 @@ export function PosTerminal({
   return (
     <div className="space-y-6">
       {/* TOP: Large Full-Width Billing Cart starting from the Left */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 lg:p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-          <div className="flex items-center gap-2.5">
+      <section className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-5 lg:p-6 space-y-4 sm:space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2">
             <ShoppingCart className="w-5 h-5 text-slate-800" />
-            <h2 className="text-lg font-bold text-slate-900">বিলিং কার্ট</h2>
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">বিলিং কার্ট</h2>
             <span className="text-xs font-mono tabular-nums text-slate-500">
               · {cart.reduce((s, c) => s + c.qty, 0)} আইটেম
             </span>
@@ -392,7 +392,7 @@ export function PosTerminal({
                 setCart([]);
                 setFeedback(null);
               }}
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 border border-red-200 rounded-lg cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-50 border border-red-200 rounded-lg cursor-pointer whitespace-nowrap shrink-0 min-h-[38px]"
             >
               <X className="w-3.5 h-3.5" />
               <span>কার্ট খালি করুন</span>
@@ -401,17 +401,17 @@ export function PosTerminal({
         </div>
 
         {/* Row 1: Customer Add/Select + Code Search Product Selector */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
           {/* Customer Selection & Add */}
           <div className="lg:col-span-5 space-y-2.5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <label className="text-xs font-semibold text-slate-800">
                 কাস্টমার নির্বাচন ও এড
               </label>
               <button
                 type="button"
                 onClick={() => setShowQuickCust(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-slate-900 text-white rounded-md hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-md hover:bg-slate-800 cursor-pointer whitespace-nowrap shrink-0 min-h-[36px]"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>নতুন কাস্টমার এড</span>
@@ -426,13 +426,13 @@ export function PosTerminal({
                   value={customerSearch}
                   onChange={(e) => setCustomerSearch(e.target.value)}
                   placeholder="নাম / মোবাইল খুঁজুন..."
-                  className="w-full pl-8 pr-2.5 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  className="w-full pl-8 pr-2.5 py-2.5 sm:py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
                 />
               </div>
               <select
                 value={selectedCustomerId}
                 onChange={(e) => setSelectedCustomerId(e.target.value)}
-                className="sm:col-span-7 w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="sm:col-span-7 w-full px-3 py-2.5 sm:py-2 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-slate-900"
               >
                 <option value="walkin">নগদ / সাধারণ ক্রেতা (Walk-in)</option>
                 {filteredCustomers.map((c) => (
@@ -444,14 +444,14 @@ export function PosTerminal({
             </div>
 
             {selectedCustomerId === 'walkin' && (
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
                   type="text"
                   value={walkInName}
                   onChange={(e) => setWalkInName(e.target.value)}
                   maxLength={LIMITS.NAME_MAX}
                   placeholder="ক্রেতার নাম"
-                  className="px-3 py-2 text-xs border border-slate-200 rounded-lg"
+                  className="w-full px-3 py-2.5 sm:py-2 text-xs border border-slate-200 rounded-lg"
                 />
                 <input
                   type="text"
@@ -459,7 +459,7 @@ export function PosTerminal({
                   onChange={(e) => setWalkInPhone(e.target.value)}
                   maxLength={LIMITS.PHONE_MAX}
                   placeholder="মোবাইল (ঐচ্ছিক)"
-                  className="px-3 py-2 text-xs font-mono border border-slate-200 rounded-lg"
+                  className="w-full px-3 py-2.5 sm:py-2 text-xs font-mono border border-slate-200 rounded-lg"
                 />
               </div>
             )}
@@ -467,11 +467,11 @@ export function PosTerminal({
 
           {/* Code / SKU Search to Add Product */}
           <div className="lg:col-span-7 space-y-2 relative">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <label className="text-xs font-semibold text-slate-800">
                 প্রোডাক্ট কোড (SKU) সার্চ করে বিলে যোগ করুন
               </label>
-              <span className="text-[11px] text-slate-500">
+              <span className="hidden sm:inline text-[11px] text-slate-500">
                 কোড লিখে Enter চাপুন অথবা তালিকা থেকে সিলেক্ট করুন
               </span>
             </div>
@@ -572,115 +572,187 @@ export function PosTerminal({
           </div>
         </div>
 
-        {/* Row 2: Wide Billing Cart Items Table */}
+        {/* Row 2: Wide Billing Cart Items (Mobile Cards + Desktop Table) */}
         <div className="border border-slate-200 rounded-xl overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
-                  <th className="py-2.5 px-4 font-medium">ব্যাটারি ও কোড (SKU)</th>
-                  <th className="py-2.5 px-3 font-medium text-right">দর</th>
-                  <th className="py-2.5 px-3 font-medium text-center">পরিমাণ</th>
-                  <th className="py-2.5 px-3 font-medium">সিরিয়াল / ওয়ারেন্টি নং (ঐচ্ছিক)</th>
-                  <th className="py-2.5 px-4 font-medium text-right">মোট</th>
-                  <th className="py-2.5 px-3 font-medium text-center">মুছুন</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {cart.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="py-10 text-center text-xs text-slate-400">
-                      উপরের কোড সার্চ বক্সে কোড লিখে অথবা নিচের &ldquo;সকল ব্যাটারি&rdquo; তালিকা থেকে প্রোডাক্ট ক্লিক করে বিলে যোগ করুন
-                    </td>
-                  </tr>
-                ) : (
-                  cart.map((entry) => (
-                    <tr key={entry.product.id} className="hover:bg-slate-50/70">
-                      <td className="py-2.5 px-4">
-                        <div className="flex items-center gap-3">
-                          <ProductThumb
-                            imageKey={entry.product.imageKey}
-                            imageUrl={entry.product.imageUrl}
-                            alt={entry.product.name}
-                            className="w-10 h-8 rounded object-cover border border-slate-200 shrink-0"
-                          />
-                          <div className="min-w-0">
-                            <div className="font-semibold text-slate-900 text-xs sm:text-sm truncate max-w-xs">
-                              {entry.product.name}
-                            </div>
-                            <div className="text-[11px] font-mono text-slate-500">
-                              {entry.product.sku} · {entry.product.voltage}{' '}
-                              {entry.product.capacityAh}Ah · {entry.product.warrantyMonths}M
-                            </div>
-                          </div>
+          {cart.length === 0 ? (
+            <div className="py-8 px-4 text-center text-xs text-slate-400">
+              উপরের কোড সার্চ বক্সে কোড লিখে অথবা নিচের &ldquo;সকল ব্যাটারি&rdquo; তালিকা থেকে প্রোডাক্ট ক্লিক করে বিলে যোগ করুন
+            </div>
+          ) : (
+            <>
+              {/* Mobile Cart Item Cards */}
+              <div className="md:hidden divide-y divide-slate-100">
+                {cart.map((entry) => (
+                  <div key={entry.product.id} className="p-3 space-y-2.5">
+                    <div className="flex items-start gap-2.5">
+                      <ProductThumb
+                        imageKey={entry.product.imageKey}
+                        imageUrl={entry.product.imageUrl}
+                        alt={entry.product.name}
+                        className="w-12 h-10 rounded object-cover border border-slate-200 shrink-0"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-slate-900 text-xs leading-snug">
+                          {entry.product.name}
                         </div>
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-xs text-slate-700 whitespace-nowrap">
-                        {formatCurrency(entry.product.sellingPrice, cur)}
-                      </td>
-                      <td className="py-2.5 px-3">
-                        <div className="flex items-center justify-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => updateCartQty(entry.product.id, -1)}
-                            className="p-1.5 border border-slate-200 rounded hover:bg-slate-100 cursor-pointer"
-                            aria-label="Decrease"
-                          >
-                            <Minus className="w-3 h-3" />
-                          </button>
-                          <span className="w-8 text-center text-xs font-mono tabular-nums font-semibold">
-                            {entry.qty}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => updateCartQty(entry.product.id, 1)}
-                            className="p-1.5 border border-slate-200 rounded hover:bg-slate-100 cursor-pointer"
-                            aria-label="Increase"
-                          >
-                            <Plus className="w-3 h-3" />
-                          </button>
+                        <div className="text-[11px] font-mono text-slate-500 mt-0.5">
+                          {entry.product.sku} · {formatCurrency(entry.product.sellingPrice, cur)}/পিস
                         </div>
-                      </td>
-                      <td className="py-2.5 px-3 min-w-[200px]">
-                        <input
-                          type="text"
-                          value={entry.serialNo}
-                          onChange={(e) => updateSerial(entry.product.id, e.target.value)}
-                          maxLength={80}
-                          placeholder="সিরিয়াল / ওয়ারেন্টি নং"
-                          className="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
-                        />
-                      </td>
-                      <td className="py-2.5 px-4 text-right font-mono tabular-nums font-bold text-slate-900 whitespace-nowrap">
-                        {formatCurrency(entry.product.sellingPrice * entry.qty, cur)}
-                      </td>
-                      <td className="py-2.5 px-3 text-center">
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(entry.product.id)}
+                        className="p-2 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer shrink-0"
+                        aria-label="Remove"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
-                          onClick={() => removeFromCart(entry.product.id)}
-                          className="p-1.5 text-red-500 hover:bg-red-50 rounded cursor-pointer"
-                          aria-label="Remove"
+                          onClick={() => updateCartQty(entry.product.id, -1)}
+                          className="w-10 h-10 flex items-center justify-center border border-slate-200 rounded-lg hover:bg-slate-100 cursor-pointer"
+                          aria-label="Decrease"
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Minus className="w-3.5 h-3.5" />
                         </button>
-                      </td>
+                        <span className="w-9 text-center text-sm font-mono tabular-nums font-bold">
+                          {entry.qty}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateCartQty(entry.product.id, 1)}
+                          className="w-10 h-10 flex items-center justify-center border border-slate-200 rounded-lg hover:bg-slate-100 cursor-pointer"
+                          aria-label="Increase"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-[10px] text-slate-500">লাইন মোট</div>
+                        <div className="font-mono tabular-nums text-sm font-bold text-slate-900">
+                          {formatCurrency(entry.product.sellingPrice * entry.qty, cur)}
+                        </div>
+                      </div>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={entry.serialNo}
+                      onChange={(e) => updateSerial(entry.product.id, e.target.value)}
+                      maxLength={80}
+                      placeholder="সিরিয়াল / ওয়ারেন্টি নং (ঐচ্ছিক)"
+                      className="w-full px-3 py-2 text-xs font-mono border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Cart Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-50 border-b border-slate-200 text-xs text-slate-500">
+                      <th className="py-2.5 px-4 font-medium">ব্যাটারি ও কোড (SKU)</th>
+                      <th className="py-2.5 px-3 font-medium text-right">দর</th>
+                      <th className="py-2.5 px-3 font-medium text-center">পরিমাণ</th>
+                      <th className="py-2.5 px-3 font-medium">সিরিয়াল / ওয়ারেন্টি নং (ঐচ্ছিক)</th>
+                      <th className="py-2.5 px-4 font-medium text-right">মোট</th>
+                      <th className="py-2.5 px-3 font-medium text-center">মুছুন</th>
                     </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-sm">
+                    {cart.map((entry) => (
+                      <tr key={entry.product.id} className="hover:bg-slate-50/70">
+                        <td className="py-2.5 px-4">
+                          <div className="flex items-center gap-3">
+                            <ProductThumb
+                              imageKey={entry.product.imageKey}
+                              imageUrl={entry.product.imageUrl}
+                              alt={entry.product.name}
+                              className="w-10 h-8 rounded object-cover border border-slate-200 shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <div className="font-semibold text-slate-900 text-xs sm:text-sm truncate max-w-xs">
+                                {entry.product.name}
+                              </div>
+                              <div className="text-[11px] font-mono text-slate-500">
+                                {entry.product.sku} · {entry.product.voltage}{' '}
+                                {entry.product.capacityAh}Ah · {entry.product.warrantyMonths}M
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums text-xs text-slate-700 whitespace-nowrap">
+                          {formatCurrency(entry.product.sellingPrice, cur)}
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <div className="flex items-center justify-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => updateCartQty(entry.product.id, -1)}
+                              className="p-1.5 border border-slate-200 rounded hover:bg-slate-100 cursor-pointer"
+                              aria-label="Decrease"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span className="w-8 text-center text-xs font-mono tabular-nums font-semibold">
+                              {entry.qty}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => updateCartQty(entry.product.id, 1)}
+                              className="p-1.5 border border-slate-200 rounded hover:bg-slate-100 cursor-pointer"
+                              aria-label="Increase"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 min-w-[200px]">
+                          <input
+                            type="text"
+                            value={entry.serialNo}
+                            onChange={(e) => updateSerial(entry.product.id, e.target.value)}
+                            maxLength={80}
+                            placeholder="সিরিয়াল / ওয়ারেন্টি নং"
+                            className="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          />
+                        </td>
+                        <td className="py-2.5 px-4 text-right font-mono tabular-nums font-bold text-slate-900 whitespace-nowrap">
+                          {formatCurrency(entry.product.sellingPrice * entry.qty, cur)}
+                        </td>
+                        <td className="py-2.5 px-3 text-center">
+                          <button
+                            type="button"
+                            onClick={() => removeFromCart(entry.product.id)}
+                            className="p-1.5 text-red-500 hover:bg-red-50 rounded cursor-pointer"
+                            aria-label="Remove"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Row 3: Subtotal, Old Battery Trade-In Discount, Discount, Net Total & Payment Method */}
-        <div className="pt-4 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-5 items-end">
+        <div className="pt-4 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-end">
           <div className="lg:col-span-8 space-y-3">
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-              <div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3">
+              <div className="col-span-2 sm:col-span-1">
                 <label className="block text-[11px] font-medium text-slate-600 mb-1">
                   মোট মূল্য (Subtotal)
                 </label>
-                <div className="px-3 py-2 text-sm font-mono tabular-nums font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg">
+                <div className="px-3 py-2.5 sm:py-2 text-sm font-mono tabular-nums font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg">
                   {formatCurrency(subtotal, cur)}
                 </div>
               </div>
@@ -814,30 +886,30 @@ export function PosTerminal({
 
       {/* BOTTOM: All Batteries Visual Catalog */}
       <section className="space-y-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
             <h3 className="text-sm font-bold text-slate-900">
               সকল ব্যাটারি ({filteredProducts.length} টি মডেল)
             </h3>
-            <div className="relative flex-1 min-w-[220px] max-w-md">
+            <div className="relative w-full sm:flex-1 sm:max-w-md">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="ব্যাটারির নাম, ব্র্যান্ড, SKU বা Ah দিয়ে খুঁজুন..."
-                className="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="w-full pl-10 pr-4 py-2.5 sm:py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
               />
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {(['all', 'automotive', 'ips', 'motorcycle', 'solar', 'ups'] as const).map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setCategory(cat)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`px-3 py-2 sm:py-1.5 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   category === cat
                     ? 'bg-slate-900 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'
@@ -858,7 +930,7 @@ export function PosTerminal({
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4">
             {filteredProducts.map((p) => {
               const outOfStock = p.stock <= 0;
               const lowStock = p.stock > 0 && p.stock <= p.minStockAlert;
@@ -871,29 +943,34 @@ export function PosTerminal({
                   className={`text-left bg-white border border-slate-200 rounded-xl overflow-hidden transition-colors flex flex-col ${
                     outOfStock
                       ? 'opacity-55 cursor-not-allowed'
-                      : 'hover:border-slate-900 cursor-pointer'
+                      : 'hover:border-slate-900 active:scale-[0.99] cursor-pointer'
                   }`}
                 >
-                  <ProductThumb imageKey={p.imageKey} imageUrl={p.imageUrl} alt={p.name} />
-                  <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
+                  <ProductThumb
+                    imageKey={p.imageKey}
+                    imageUrl={p.imageUrl}
+                    alt={p.name}
+                    className="w-full h-24 sm:h-28 object-cover bg-slate-100"
+                  />
+                  <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2">
                     <div>
-                      <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-1.5">
+                      <div className="text-[10px] sm:text-[11px] text-slate-500 flex flex-wrap items-center gap-1">
                         <span className="font-mono font-semibold text-slate-700">{p.sku}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{p.brand}</span>
-                        <span aria-hidden="true">·</span>
+                        <span className="truncate">{p.brand}</span>
+                        <span className="hidden sm:inline" aria-hidden="true">·</span>
                         <span className="font-mono">{p.voltage} {p.capacityAh}Ah</span>
                       </div>
-                      <h3 className="text-sm font-semibold text-slate-900 mt-1 line-clamp-2">
+                      <h3 className="text-xs sm:text-sm font-semibold text-slate-900 mt-1 line-clamp-2">
                         {p.name}
                       </h3>
                     </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                      <span className="font-mono tabular-nums text-sm font-bold text-slate-900">
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 gap-1">
+                      <span className="font-mono tabular-nums text-xs sm:text-sm font-bold text-slate-900">
                         {formatCurrency(p.sellingPrice, cur)}
                       </span>
                       <span
-                        className={`text-xs font-mono tabular-nums font-medium ${
+                        className={`text-[10px] sm:text-xs font-mono tabular-nums font-medium ${
                           outOfStock
                             ? 'text-red-600'
                             : lowStock

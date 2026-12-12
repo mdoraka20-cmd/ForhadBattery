@@ -324,66 +324,68 @@ export function StockManagement({
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
-          <div className="relative flex-1 min-w-[200px] max-w-sm">
+      <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
+          <div className="relative flex-1 min-w-0 sm:max-w-sm">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="প্রোডাক্ট নাম, ব্র্যান্ড, SKU বা Ah খুঁজুন..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
             />
           </div>
-          <select
-            value={catFilter}
-            onChange={(e) => setCatFilter(e.target.value as 'all' | BatteryCategory)}
-            className="px-3 py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white"
-          >
-            <option value="all">সকল ক্যাটাগরি</option>
-            {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-          <select
-            value={stockFilter}
-            onChange={(e) => setStockFilter(e.target.value as typeof stockFilter)}
-            className="px-3 py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white"
-          >
-            <option value="all">সকল স্টক অবস্থা</option>
-            <option value="in_stock">স্টক আছে</option>
-            <option value="low">লো-স্টক</option>
-            <option value="out">স্টক শেষ (0)</option>
-          </select>
+          <div className="grid grid-cols-2 sm:flex items-center gap-2">
+            <select
+              value={catFilter}
+              onChange={(e) => setCatFilter(e.target.value as 'all' | BatteryCategory)}
+              className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white"
+            >
+              <option value="all">সকল ক্যাটাগরি</option>
+              {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+            <select
+              value={stockFilter}
+              onChange={(e) => setStockFilter(e.target.value as typeof stockFilter)}
+              className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white"
+            >
+              <option value="all">সকল স্টক অবস্থা</option>
+              <option value="in_stock">স্টক আছে</option>
+              <option value="low">লো-স্টক</option>
+              <option value="out">স্টক শেষ (0)</option>
+            </select>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => triggerReportPrint(setPrintingStock)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-slate-200 bg-white text-slate-800 rounded-lg hover:bg-slate-50 cursor-pointer"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-medium border border-slate-200 bg-white text-slate-800 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>স্টক লিস্ট প্রিন্ট</span>
+            <span>স্টক প্রিন্ট</span>
           </button>
           {products.length === 0 && (
             <button
               type="button"
               disabled={seeding}
               onClick={handleSeedSampleCatalog}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-slate-300 bg-white text-slate-800 rounded-lg hover:bg-slate-50 cursor-pointer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-xs font-medium border border-slate-300 bg-white text-slate-800 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap"
             >
               <Database className="w-3.5 h-3.5" />
-              <span>{seeding ? 'লোড হচ্ছে...' : 'নমুনা ব্যাটারি লোড করুন'}</span>
+              <span>{seeding ? 'লোড হচ্ছে...' : 'নমুনা ডাটা'}</span>
             </button>
           )}
           <button
             type="button"
             onClick={openAdd}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
             <span>নতুন ব্যাটারি যোগ করুন</span>
@@ -402,7 +404,7 @@ export function StockManagement({
           printingStock ? 'pos-print-report-active' : ''
         }`}
       >
-        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-xs font-bold text-slate-900">
             প্রোডাক্ট লিস্ট ও স্টক ({filtered.length} টি মডেল · মোট{' '}
             {filtered.reduce((s, p) => s + p.stock, 0)} পিস)
@@ -414,7 +416,118 @@ export function StockManagement({
             </span>
           )}
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Mobile Card View (hidden on print & md+) */}
+        <div className="md:hidden print:hidden divide-y divide-slate-100">
+          {filtered.length === 0 ? (
+            <div className="py-10 text-center text-xs text-slate-400">তালিকায় কোনো ব্যাটারি নেই</div>
+          ) : (
+            filtered.map((p) => {
+              const isOut = p.stock === 0;
+              const isLow = p.stock > 0 && p.stock <= p.minStockAlert;
+              return (
+                <div key={p.id} className="p-3.5 space-y-3">
+                  <div className="flex items-start gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewProduct(p)}
+                      className="shrink-0 rounded-lg overflow-hidden hover:opacity-90 cursor-pointer"
+                      title="ছবি বড় করে দেখুন"
+                    >
+                      <StockThumb src={getProductImageSrc(p)} alt={p.name} />
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-semibold text-sm text-slate-900 leading-snug">
+                        {p.name}
+                      </div>
+                      <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                        {p.sku} · {p.voltage} {p.capacityAh}Ah · {p.warrantyMonths}M
+                      </div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">
+                        {CATEGORY_LABELS[p.category]}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-xs bg-slate-50 border border-slate-100 rounded-lg p-2.5">
+                    <div>
+                      <div className="text-[10px] text-slate-500">ক্রয়</div>
+                      <div className="font-mono tabular-nums text-slate-700">
+                        {formatCurrency(p.purchasePrice, currencySymbol)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-slate-500">বিক্রয়</div>
+                      <div className="font-mono tabular-nums font-bold text-slate-900">
+                        {formatCurrency(p.sellingPrice, currencySymbol)}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[10px] text-slate-500">অবস্থা</div>
+                      <div
+                        className={`font-semibold ${
+                          isOut ? 'text-red-600' : isLow ? 'text-amber-600' : 'text-emerald-700'
+                        }`}
+                      >
+                        {isOut ? 'স্টক শেষ' : isLow ? 'লো-স্টক' : 'স্টক আছে'}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleQuickStock(p, -1)}
+                        className="w-10 h-10 flex items-center justify-center border border-slate-200 rounded-lg hover:bg-slate-100 cursor-pointer"
+                        aria-label="Stock minus"
+                      >
+                        <Minus className="w-3.5 h-3.5" />
+                      </button>
+                      <span
+                        className={`w-10 text-center font-mono tabular-nums text-sm font-bold ${
+                          isOut ? 'text-red-600' : isLow ? 'text-amber-600' : 'text-slate-900'
+                        }`}
+                      >
+                        {p.stock}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickStock(p, 1)}
+                        className="w-10 h-10 flex items-center justify-center border border-slate-200 rounded-lg hover:bg-slate-100 cursor-pointer"
+                        aria-label="Stock plus"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(p)}
+                        className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-100 rounded-lg cursor-pointer min-h-[40px]"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>এডিট</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteProduct(p)}
+                        className="p-2.5 text-red-500 border border-red-200 hover:bg-red-50 rounded-lg cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center"
+                        title="ডিলিট"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop & Print Table */}
+        <div className="hidden md:block print:block overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
@@ -665,7 +778,7 @@ export function StockManagement({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {PRESET_OPTIONS.map((opt) => {
                     const active = !form.imageUrl && form.imageKey === opt.key;
                     return (
