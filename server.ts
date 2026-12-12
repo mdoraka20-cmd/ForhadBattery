@@ -8,8 +8,10 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const isCompiledCjs = typeof __dirname !== 'undefined';
+const ROOT_DIR = isCompiledCjs
+  ? __dirname
+  : path.dirname(fileURLToPath(import.meta.url));
 
 type AppPermission = 'pos' | 'challan' | 'stock' | 'sales' | 'customers' | 'admin';
 const VALID_PERMISSIONS: AppPermission[] = ['pos', 'challan', 'stock', 'sales', 'customers', 'admin'];
@@ -137,6 +139,7 @@ interface StoredShopSettings {
   address: string;
   receiptFooter: string;
   currencySymbol: string;
+  adminDisplayName?: string;
   updatedBy: string;
   createdAt: string;
   updatedAt: string;
@@ -208,7 +211,10 @@ interface PosStore {
 }
 
 const SHOP_ID = 'main_shop';
-const DATA_DIR = path.resolve(__dirname, 'data');
+const DATA_DIR =
+  process.env.DATA_DIR && process.env.DATA_DIR.trim()
+    ? path.resolve(process.env.DATA_DIR.trim())
+    : path.resolve(ROOT_DIR, 'data');
 const STORE_PATH = path.resolve(DATA_DIR, 'pos-store.json');
 const SESSION_SECRET =
   process.env.SESSION_SECRET && process.env.SESSION_SECRET.trim().length >= 16
@@ -386,7 +392,7 @@ function getActiveUserForPayload(payload: TokenPayload): ReturnType<typeof sanit
     return {
       id: 'env-admin',
       username: envAdminUser,
-      name: 'Administrator',
+      name: store.shopSettings.adminDisplayName || 'Administrator',
       role: 'admin',
       permissions: [...VALID_PERMISSIONS],
       active: true,
@@ -394,7 +400,7 @@ function getActiveUserForPayload(payload: TokenPayload): ReturnType<typeof sanit
       updatedAt: new Date(0).toISOString(),
     };
   }
-  const found = store.users.find((u) => u.id === payload.uid && u.username === payload.username);
+  const found = store.users.find((u) => u.id === payload.uid);
   if (!found || !found.active) return null;
   return sanitizeUser(found);
 }
@@ -635,7 +641,12 @@ async function sendSmsInternal(
 
 async function createServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '8mb' }));
+
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ ok: true, status: 'healthy', timestamp: new Date().toISOString() });
+  });
 
   // --- AUTH ROUTES ---
   app.get('/api/auth/status', (_req: Request, res: Response) => {
@@ -707,7 +718,7 @@ async function createServer() {
       const envUser = {
         id: 'env-admin',
         username: envAdminUser,
-        name: 'Administrator',
+        name: store.shopSettings.adminDisplayName || 'Administrator',
         role: 'admin' as const,
         permissions: [...VALID_PERMISSIONS],
         active: true,
@@ -738,6 +749,62 @@ async function createServer() {
 
   app.get('/api/auth/me', requireAuth, (req: AuthedRequest, res: Response) => {
     res.json({ ok: true, user: req.authUser });
+  });
+
+  app.patch('/api/auth/profile', requireAuth, (req: AuthedRequest, res: Response) => {
+    const body = req.body as { name?: unknown; username?: unknown };
+    const cleanName = clampStr(body.name, 100);
+    if (!cleanName) {
+      res.status(400).json({ ok: false, error: 'সঠিক নাম লিখুন।' });
+      return;
+    }
+
+    const u = req.authUser!;
+    const now = new Date().toISOString();
+
+    if (u.id === 'env-admin') {
+      store.shopSettings.adminDisplayName = cleanName;
+      store.shopSettings.updatedBy = u.id;
+      store.shopSettings.updatedAt = now;
+      appendAudit('staff_update', `Updated admin display name to "${cleanName}"`, u);
+      saveStore(store);
+      broadcastSync('users');
+      res.json({
+        ok: true,
+        user: { ...u, name: cleanName, updatedAt: now },
+      });
+      return;
+    }
+
+    const target = store.users.find((x) => x.id === u.id);
+    if (!target) {
+      res.status(404).json({ ok: false, error: 'ইউজার পাওয়া যায়নি।' });
+      return;
+    }
+
+    if (typeof body.username === 'string' && body.username.trim()) {
+      const nextUsername = clampStr(body.username, 40).toLowerCase();
+      if (!/^[a-zA-Z0-9_.-]{3,40}$/.test(nextUsername)) {
+        res.status(400).json({ ok: false, error: 'ইউজারনেম ৩-৪০ অক্ষরের হতে হবে (স্পেস ছাড়া)।' });
+        return;
+      }
+      const { username: envAdminUser } = getEnvAdminConfig();
+      const duplicate =
+        store.users.some((x) => x.id !== target.id && x.username === nextUsername) ||
+        (process.env.ADMIN_PASSWORD && nextUsername === envAdminUser);
+      if (duplicate) {
+        res.status(409).json({ ok: false, error: 'এই ইউজারনেমটি আগে থেকেই আছে।' });
+        return;
+      }
+      target.username = nextUsername;
+    }
+
+    target.name = cleanName;
+    target.updatedAt = now;
+    appendAudit('staff_update', `Updated profile ${target.username} (name="${cleanName}")`, u);
+    saveStore(store);
+    broadcastSync('users');
+    res.json({ ok: true, user: sanitizeUser(target) });
   });
 
   // --- REAL-TIME SSE STREAM ---
@@ -872,14 +939,36 @@ async function createServer() {
     }
     const body = req.body as {
       name?: unknown;
+      username?: unknown;
       role?: unknown;
       permissions?: unknown;
       active?: unknown;
       password?: unknown;
     };
 
-    if (typeof body.name === 'string' && body.name.trim()) {
-      target.name = clampStr(body.name, 100);
+    if (typeof body.name === 'string') {
+      const cleanName = clampStr(body.name, 100);
+      if (!cleanName) {
+        res.status(400).json({ ok: false, error: 'নাম খালি রাখা যাবে না।' });
+        return;
+      }
+      target.name = cleanName;
+    }
+    if (typeof body.username === 'string' && body.username.trim()) {
+      const nextUsername = clampStr(body.username, 40).toLowerCase();
+      if (!/^[a-zA-Z0-9_.-]{3,40}$/.test(nextUsername)) {
+        res.status(400).json({ ok: false, error: 'ইউজারনেম ৩-৪০ অক্ষরের হতে হবে (স্পেস ছাড়া)।' });
+        return;
+      }
+      const { username: envAdminUser } = getEnvAdminConfig();
+      const duplicate =
+        store.users.some((x) => x.id !== target.id && x.username === nextUsername) ||
+        (process.env.ADMIN_PASSWORD && nextUsername === envAdminUser);
+      if (duplicate) {
+        res.status(409).json({ ok: false, error: 'এই ইউজারনেমটি আগে থেকেই আছে।' });
+        return;
+      }
+      target.username = nextUsername;
     }
     if (body.role === 'admin' || body.role === 'staff') {
       if (target.id === req.authUser!.id && body.role !== 'admin') {
@@ -2006,8 +2095,12 @@ async function createServer() {
     res.status(400).json({ ok: false, error: 'Invalid reset mode.' });
   });
 
-  if (process.env.NODE_ENV === 'production') {
-    const distPath = path.resolve(__dirname, 'dist');
+  const distPath = path.resolve(ROOT_DIR, 'dist');
+  const hasDistBuild = fs.existsSync(path.join(distPath, 'index.html'));
+  const useProductionStatic =
+    process.env.NODE_ENV === 'production' || (isCompiledCjs && hasDistBuild);
+
+  if (useProductionStatic) {
     app.use(express.static(distPath));
     app.get('/{*splat}', (_req: Request, res: Response) => {
       res.sendFile(path.join(distPath, 'index.html'));
@@ -2021,10 +2114,19 @@ async function createServer() {
     app.use(vite.middlewares);
   }
 
-  const port = Number(process.env.PORT) || 3000;
-  app.listen(port, '0.0.0.0', () => {
-    console.log(`VoltGrid Battery POS server listening on http://0.0.0.0:${port}`);
-  });
+  const rawPort = process.env.PORT;
+  const portOrPipe: string | number =
+    rawPort && !Number.isNaN(Number(rawPort)) ? Number(rawPort) : rawPort || 3000;
+
+  if (typeof portOrPipe === 'string') {
+    app.listen(portOrPipe, () => {
+      console.log(`VoltGrid Battery POS server listening on ${portOrPipe}`);
+    });
+  } else {
+    app.listen(portOrPipe, '0.0.0.0', () => {
+      console.log(`VoltGrid Battery POS server listening on http://0.0.0.0:${portOrPipe}`);
+    });
+  }
 }
 
 createServer().catch((err) => {

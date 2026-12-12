@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Database,
   Download,
+  Edit3,
   KeyRound,
   MessageSquare,
   RotateCcw,
@@ -129,6 +130,14 @@ export function AdminPanel({
   const [resetPwdTarget, setResetPwdTarget] = useState<AppUser | null>(null);
   const [resetPwdValue, setResetPwdValue] = useState('');
 
+  // Admin own profile edit & user name/username edit modal
+  const [profileName, setProfileName] = useState(session.user.name);
+  const [profileUsername, setProfileUsername] = useState(session.user.username);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [editUserTarget, setEditUserTarget] = useState<AppUser | null>(null);
+  const [editUserName, setEditUserName] = useState('');
+  const [editUserUsername, setEditUserUsername] = useState('');
+
   // SMS Settings form
   const [smsEnabled, setSmsEnabled] = useState(smsSettings?.enabled ?? false);
   const [autoSendOnSale, setAutoSendOnSale] = useState(smsSettings?.autoSendOnSale ?? true);
@@ -201,6 +210,11 @@ export function AdminPanel({
     setShopAddress(shopSettings.address);
     setReceiptFooter(shopSettings.receiptFooter);
   }, [shopSettings]);
+
+  useEffect(() => {
+    setProfileName(session.user.name);
+    setProfileUsername(session.user.username);
+  }, [session.user.name, session.user.username]);
 
   useEffect(() => {
     let active = true;
@@ -341,6 +355,70 @@ export function AdminPanel({
       setNotice({
         type: 'err',
         text: err instanceof Error ? err.message : 'পাসওয়ার্ড পরিবর্তন করা যায়নি।',
+      });
+    } finally {
+      setUpdatingUserId(null);
+    }
+  }
+
+  async function handleSaveOwnProfile(e: React.FormEvent) {
+    e.preventDefault();
+    const cleanName = clampStr(profileName, LIMITS.NAME_MAX);
+    if (!cleanName) {
+      setNotice({ type: 'err', text: 'সঠিক নাম লিখুন।' });
+      return;
+    }
+    setSavingProfile(true);
+    setNotice(null);
+    try {
+      await apiRequest('/api/auth/profile', {
+        method: 'PATCH',
+        token: session.token,
+        body: {
+          name: cleanName,
+          ...(session.user.id !== 'env-admin'
+            ? { username: profileUsername.trim().toLowerCase() }
+            : {}),
+        },
+      });
+      setNotice({ type: 'ok', text: 'অ্যাডমিনের নাম সফলভাবে আপডেট হয়েছে।' });
+      await onRefresh();
+    } catch (err) {
+      setNotice({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'নাম আপডেট করা যায়নি।',
+      });
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
+  async function handleSaveEditUser(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editUserTarget) return;
+    const cleanName = clampStr(editUserName, LIMITS.NAME_MAX);
+    if (!cleanName) {
+      setNotice({ type: 'err', text: 'সঠিক নাম লিখুন।' });
+      return;
+    }
+    setUpdatingUserId(editUserTarget.id);
+    setNotice(null);
+    try {
+      await apiRequest(`/api/users/${editUserTarget.id}`, {
+        method: 'PATCH',
+        token: session.token,
+        body: {
+          name: cleanName,
+          username: editUserUsername.trim().toLowerCase(),
+        },
+      });
+      setNotice({ type: 'ok', text: `${cleanName}-এর তথ্য আপডেট হয়েছে।` });
+      setEditUserTarget(null);
+      await onRefresh();
+    } catch (err) {
+      setNotice({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'ইউজারের তথ্য আপডেট করা যায়নি।',
       });
     } finally {
       setUpdatingUserId(null);
@@ -782,6 +860,66 @@ export function AdminPanel({
 
           {/* Users List & Live Permission Editor */}
           <div className="lg:col-span-7 space-y-6">
+            {/* Logged-in Admin Name Edit Card */}
+            <form
+              onSubmit={handleSaveOwnProfile}
+              className="bg-white border border-slate-200 rounded-xl p-5 space-y-3"
+            >
+              <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">
+                    অ্যাডমিন প্রোফাইল ও নাম পরিবর্তন
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    আপনার নিজের নাম পরিবর্তন করলে হেডার, ইনভয়েস ও চালানে নতুন নাম দেখাবে
+                  </p>
+                </div>
+                <span className="font-mono text-xs text-slate-500">
+                  @{session.user.username}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div className={session.user.id === 'env-admin' ? 'sm:col-span-9' : 'sm:col-span-5'}>
+                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                    এডমিনের নাম *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={LIMITS.NAME_MAX}
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                  />
+                </div>
+                {session.user.id !== 'env-admin' && (
+                  <div className="sm:col-span-4">
+                    <label className="block text-xs font-medium text-slate-700 mb-1">
+                      ইউজারনেম *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      maxLength={40}
+                      value={profileUsername}
+                      onChange={(e) => setProfileUsername(e.target.value)}
+                      className="w-full px-3 py-2 font-mono text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                    />
+                  </div>
+                )}
+                <div className="sm:col-span-3">
+                  <button
+                    type="submit"
+                    disabled={savingProfile}
+                    className="w-full px-3 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                  >
+                    {savingProfile ? 'সেভ হচ্ছে...' : 'নাম সেভ করুন'}
+                  </button>
+                </div>
+              </div>
+            </form>
+
             <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div>
@@ -824,6 +962,21 @@ export function AdminPanel({
                           </div>
 
                           <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => {
+                                setEditUserTarget(u);
+                                setEditUserName(u.name);
+                                setEditUserUsername(u.username);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+                              title="নাম ও ইউজারনেম এডিট"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                              <span>নাম এডিট</span>
+                            </button>
+
                             <button
                               type="button"
                               disabled={busy}
@@ -1468,6 +1621,65 @@ export function AdminPanel({
                 className="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
               >
                 পাসওয়ার্ড আপডেট করুন
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Edit User Name / Username Modal */}
+      {editUserTarget && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+          <form
+            onSubmit={handleSaveEditUser}
+            className="bg-white border border-slate-200 rounded-xl max-w-sm w-full p-6 space-y-4"
+          >
+            <h3 className="text-base font-bold text-slate-900">
+              নাম ও ইউজারনেম এডিট · @{editUserTarget.username}
+            </h3>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  পূর্ণ নাম *
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={LIMITS.NAME_MAX}
+                  value={editUserName}
+                  onChange={(e) => setEditUserName(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg"
+                  autoFocus
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">
+                  ইউজারনেম * (লগইন আইডি)
+                </label>
+                <input
+                  type="text"
+                  required
+                  maxLength={40}
+                  value={editUserUsername}
+                  onChange={(e) => setEditUserUsername(e.target.value)}
+                  className="w-full px-3 py-2 font-mono text-sm border border-slate-200 rounded-lg"
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setEditUserTarget(null)}
+                className="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+              >
+                বাতিল
+              </button>
+              <button
+                type="submit"
+                disabled={updatingUserId === editUserTarget.id}
+                className="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+              >
+                আপডেট করুন
               </button>
             </div>
           </form>
