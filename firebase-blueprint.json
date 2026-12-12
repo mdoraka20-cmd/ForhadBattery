@@ -1,0 +1,681 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Explicit administrator role assignment keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "grantedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "name", "grantedBy", "createdAt"]
+    },
+    "StaffUser": {
+      "title": "StaffUser",
+      "description": "Authorized POS staff or admin account profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "staff"],
+          "maxLength": 20
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "shopId", "name", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "AccessRequest": {
+      "title": "AccessRequest",
+      "description": "Login access request submitted by a signed-in Google user awaiting admin approval.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "shopId", "name", "email", "note", "status", "createdAt", "updatedAt"]
+    },
+    "BatteryProduct": {
+      "title": "BatteryProduct",
+      "description": "Battery inventory SKU with pricing, stock level, voltage, capacity, and warranty.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "category": {
+          "type": "string",
+          "enum": ["automotive", "ips", "motorcycle", "solar", "ups"],
+          "maxLength": 30
+        },
+        "sku": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "voltage": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "capacityAh": {
+          "type": "number"
+        },
+        "purchasePrice": {
+          "type": "number"
+        },
+        "sellingPrice": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "number"
+        },
+        "minStockAlert": {
+          "type": "number"
+        },
+        "warrantyMonths": {
+          "type": "number"
+        },
+        "imageKey": {
+          "type": "string",
+          "enum": ["car", "ips", "bike", "solar"],
+          "maxLength": 20
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopId",
+        "name",
+        "brand",
+        "category",
+        "sku",
+        "voltage",
+        "capacityAh",
+        "purchasePrice",
+        "sellingPrice",
+        "stock",
+        "minStockAlert",
+        "warrantyMonths",
+        "imageKey",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Battery shop customer profile with contact details, spend, and due balance.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^[0-9+\\- ]{6,24}$"
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "vehicleOrUse": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "totalPurchases": {
+          "type": "number"
+        },
+        "totalSpent": {
+          "type": "number"
+        },
+        "dueBalance": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopId",
+        "name",
+        "phone",
+        "address",
+        "vehicleOrUse",
+        "totalPurchases",
+        "totalSpent",
+        "dueBalance",
+        "notes",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SaleInvoice": {
+      "title": "SaleInvoice",
+      "description": "POS sale transaction with line items, serial numbers, trade-in discount, profit, and payment status.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "invoiceNo": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "saleDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "customerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "tradeInDiscount": {
+          "type": "number"
+        },
+        "discount": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "paidAmount": {
+          "type": "number"
+        },
+        "dueAmount": {
+          "type": "number"
+        },
+        "profit": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["cash", "bkash", "nagad", "bank", "due"],
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["paid", "partial", "due"],
+          "maxLength": 20
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "soldByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "soldByName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopId",
+        "invoiceNo",
+        "saleDate",
+        "customerId",
+        "customerName",
+        "customerPhone",
+        "items",
+        "subtotal",
+        "tradeInDiscount",
+        "discount",
+        "total",
+        "paidAmount",
+        "dueAmount",
+        "profit",
+        "paymentMethod",
+        "status",
+        "notes",
+        "soldByUid",
+        "soldByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ShopSettings": {
+      "title": "ShopSettings",
+      "description": "Shop branding and receipt metadata.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "shopName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "receiptFooter": {
+          "type": "string",
+          "maxLength": 250
+        },
+        "currencySymbol": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopId",
+        "shopName",
+        "phone",
+        "address",
+        "receiptFooter",
+        "currencySymbol",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SmsSettings": {
+      "title": "SmsSettings",
+      "description": "Admin-controlled SMS API gateway configuration and message templates.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "autoSendOnSale": {
+          "type": "boolean"
+        },
+        "providerPreset": {
+          "type": "string",
+          "enum": ["bulksmsbd", "greenweb", "mimsms", "custom"],
+          "maxLength": 30
+        },
+        "apiUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "httpMethod": {
+          "type": "string",
+          "enum": ["GET", "POST"],
+          "maxLength": 10
+        },
+        "apiKey": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "senderId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "phoneParam": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "messageParam": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "apiKeyParam": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "senderParam": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "saleTemplate": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "dueTemplate": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopId",
+        "enabled",
+        "autoSendOnSale",
+        "providerPreset",
+        "apiUrl",
+        "httpMethod",
+        "apiKey",
+        "senderId",
+        "phoneParam",
+        "messageParam",
+        "apiKeyParam",
+        "senderParam",
+        "saleTemplate",
+        "dueTemplate",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SmsLog": {
+      "title": "SmsLog",
+      "description": "Audit log of dispatched SMS messages and gateway responses.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientPhone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sent", "failed"],
+          "maxLength": 20
+        },
+        "gatewayResponse": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "sentByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopId",
+        "recipientPhone",
+        "customerName",
+        "message",
+        "provider",
+        "status",
+        "gatewayResponse",
+        "sentByUid",
+        "createdAt"
+      ]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Immutable admin action log for backups, resets, and configuration updates.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "backup_export",
+            "backup_restore",
+            "reset_sales",
+            "reset_customers",
+            "reset_products",
+            "factory_reset",
+            "sample_seed",
+            "sms_config_update",
+            "staff_update"
+          ],
+          "maxLength": 40
+        },
+        "details": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "actorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorEmail": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["shopId", "action", "details", "actorUid", "actorEmail", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Explicit administrator UID registry."
+    },
+    "/staff_users/{uid}": {
+      "schema": { "$ref": "#/entities/StaffUser" },
+      "description": "Active and inactive POS staff profiles."
+    },
+    "/access_requests/{uid}": {
+      "schema": { "$ref": "#/entities/AccessRequest" },
+      "description": "Pending and processed access requests from Google sign-in users."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/BatteryProduct" },
+      "description": "Battery shop inventory catalog and stock counts."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Battery shop customer directory and due balances."
+    },
+    "/sales/{saleId}": {
+      "schema": { "$ref": "#/entities/SaleInvoice" },
+      "description": "POS sale invoices, line items, and due payment status."
+    },
+    "/shop_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ShopSettings" },
+      "description": "Shop profile and receipt header/footer settings."
+    },
+    "/sms_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SmsSettings" },
+      "description": "Admin-only SMS API gateway configuration and templates."
+    },
+    "/sms_logs/{logId}": {
+      "schema": { "$ref": "#/entities/SmsLog" },
+      "description": "SMS dispatch history and gateway response logs."
+    },
+    "/admin_audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Audit trail of admin backups, resets, and configuration changes."
+    }
+  }
+}

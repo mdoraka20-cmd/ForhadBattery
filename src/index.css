@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', 'Hind Siliguri', sans-serif;
+    --font-sans: 'Hind Siliguri', 'Outfit', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  body:not(.printing-custom-report) #pos-print-receipt,
+  body:not(.printing-custom-report) #pos-print-receipt * {
+    visibility: visible;
+  }
+
+  body:not(.printing-custom-report) #pos-print-receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 16px;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  body.printing-custom-report .pos-print-report-active,
+  body.printing-custom-report .pos-print-report-active * {
+    visibility: visible;
+  }
+
+  body.printing-custom-report .pos-print-report-active {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 20px;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+}

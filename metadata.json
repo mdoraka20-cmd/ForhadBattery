@@ -1,0 +1,6 @@
+{
+  "name": "VoltGrid Battery POS",
+  "description": "ব্যাটারির দোকানের জন্য রিয়েল-টাইম POS, স্টক ম্যানেজমেন্ট, বিক্রির হিসাব, কাস্টমার ডাটাবেজ, SMS API ও অ্যাডমিন ব্যাকআপ সিস্টেম।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
