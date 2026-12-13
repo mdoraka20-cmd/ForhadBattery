@@ -1,6 +1,7 @@
 import { Printer, X } from 'lucide-react';
 import type { SaleInvoice, ShopSettings } from '../lib/types';
 import { formatCurrency } from '../lib/validation';
+import { ShopLogo } from './ShopLogo';
 
 interface ReceiptModalProps {
   sale: SaleInvoice;
@@ -88,8 +89,12 @@ export function ReceiptModal({ sale, shop, onClose }: ReceiptModalProps) {
 
         <div className="overflow-y-auto p-6">
           <div id="pos-print-receipt" className="text-slate-900 space-y-4">
-            <div className="relative text-center border-b border-dashed border-slate-300 pb-4">
-              <h2 className="text-xl font-bold tracking-tight">{shop.shopName}</h2>
+            <div className="relative border-b border-dashed border-slate-300 pb-4 flex flex-col items-center text-center">
+              <ShopLogo shop={shop} size="md" className="mb-2.5 shadow-xs" />
+              <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-slate-500 font-semibold">
+                SALES INVOICE
+              </div>
+              <h2 className="text-xl font-bold tracking-tight mt-0.5">{shop.shopName}</h2>
               {shop.address && (
                 <p className="text-xs text-slate-600 mt-1">{shop.address}</p>
               )}

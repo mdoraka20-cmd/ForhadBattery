@@ -13,6 +13,7 @@ import type {
 import { clampNum, formatCurrency } from '../lib/validation';
 import { EditInvoiceModal } from './EditInvoiceModal';
 import { ReceiptModal, ReceiptSeal } from './ReceiptModal';
+import { ShopLogo } from './ShopLogo';
 
 interface SalesAccountingProps {
   session: AuthSession;
@@ -530,7 +531,8 @@ export function SalesAccounting({
             }`}
           >
             {printingInvoices && (
-              <div className="p-4 border-b border-slate-200 text-center">
+              <div className="p-4 border-b border-slate-200 flex flex-col items-center text-center">
+                <ShopLogo shop={shopSettings} size="sm" className="mb-1.5" />
                 <h2 className="text-lg font-bold text-slate-900">{shopSettings.shopName}</h2>
                 <p className="text-xs text-slate-600">
                   ইনভয়েস তালিকা রিপোর্ট · মোট {filtered.length}টি ইনভয়েস
@@ -800,7 +802,8 @@ export function SalesAccounting({
 
           <div className={printingCustReport ? 'pos-print-report-active space-y-5' : 'space-y-6'}>
             {printingCustReport && (
-              <div className="text-center border-b border-slate-300 pb-3">
+              <div className="flex flex-col items-center text-center border-b border-slate-300 pb-3">
+                <ShopLogo shop={shopSettings} size="sm" className="mb-1.5" />
                 <h2 className="text-lg font-bold text-slate-900">{shopSettings.shopName}</h2>
                 <p className="text-xs text-slate-600">
                   কাস্টমার ট্রান্সেকশান রিপোর্ট{' '}

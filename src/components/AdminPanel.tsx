@@ -34,7 +34,8 @@ import {
   type SmsSettings,
   type UserRole,
 } from '../lib/types';
-import { clampStr, LIMITS, validatePhone } from '../lib/validation';
+import { clampStr, compressImageFile, LIMITS, validatePhone } from '../lib/validation';
+import { ShopLogo } from './ShopLogo';
 
 interface AdminPanelProps {
   session: AuthSession;
@@ -176,6 +177,8 @@ export function AdminPanel({
   const [shopPhone, setShopPhone] = useState(shopSettings.phone);
   const [shopAddress, setShopAddress] = useState(shopSettings.address);
   const [receiptFooter, setReceiptFooter] = useState(shopSettings.receiptFooter);
+  const [shopLogoUrl, setShopLogoUrl] = useState(shopSettings.logoUrl || '');
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const [savingShop, setSavingShop] = useState(false);
 
   // Backup & Restore state
@@ -210,6 +213,7 @@ export function AdminPanel({
     setShopPhone(shopSettings.phone);
     setShopAddress(shopSettings.address);
     setReceiptFooter(shopSettings.receiptFooter);
+    setShopLogoUrl(shopSettings.logoUrl || '');
   }, [shopSettings]);
 
   useEffect(() => {
@@ -553,6 +557,7 @@ export function AdminPanel({
           address: clampStr(shopAddress, LIMITS.ADDRESS_MAX),
           receiptFooter: clampStr(receiptFooter, LIMITS.ADDRESS_MAX),
           currencySymbol: shopSettings.currencySymbol || '৳',
+          logoUrl: shopLogoUrl,
         },
       });
       setNotice({ type: 'ok', text: 'দোকানের তথ্য আপডেট করা হয়েছে।' });
@@ -1589,6 +1594,62 @@ export function AdminPanel({
                     maxLength={LIMITS.ADDRESS_MAX}
                     className="w-full px-3 py-2 border border-slate-200 rounded-lg"
                   />
+                </div>
+                <div className="pt-1">
+                  <label className="block text-xs font-medium text-slate-700 mb-2">
+                    ইনভয়েস ও দোকানের লগো (Invoice Logo)
+                  </label>
+                  <div className="flex flex-wrap items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                    <ShopLogo
+                      shop={{ ...shopSettings, shopName, logoUrl: shopLogoUrl }}
+                      size="md"
+                    />
+                    <div className="flex-1 min-w-[160px] space-y-2">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-semibold rounded-lg cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>{uploadingLogo ? 'প্রসেস হচ্ছে...' : 'লগো ছবি আপলোড করুন'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingLogo}
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            setUploadingLogo(true);
+                            setNotice(null);
+                            try {
+                              const dataUrl = await compressImageFile(file, 320);
+                              setShopLogoUrl(dataUrl);
+                              setNotice({
+                                type: 'ok',
+                                text: 'নতুন লগো নির্বাচন হয়েছে। স্থায়ী করতে "দোকানের তথ্য সেভ করুন" বাটনে ক্লিক করুন।',
+                              });
+                            } catch (err) {
+                              setNotice({
+                                type: 'err',
+                                text: err instanceof Error ? err.message : 'লগো আপলোড করা যায়নি।',
+                              });
+                            } finally {
+                              setUploadingLogo(false);
+                              e.target.value = '';
+                            }
+                          }}
+                        />
+                      </label>
+                      {shopLogoUrl && (
+                        <div>
+                          <button
+                            type="button"
+                            onClick={() => setShopLogoUrl('')}
+                            className="text-[11px] font-medium text-rose-600 hover:underline cursor-pointer"
+                          >
+                            ডিফল্ট লগোতে ফিরে যান
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
               <button

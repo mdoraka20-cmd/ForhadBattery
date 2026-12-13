@@ -25,6 +25,7 @@ import type {
 import { formatCurrency } from '../lib/validation';
 import { EditInvoiceModal } from './EditInvoiceModal';
 import { ReceiptModal, ReceiptSeal } from './ReceiptModal';
+import { ShopLogo } from './ShopLogo';
 
 interface ChallanManagementProps {
   session: AuthSession;
@@ -875,7 +876,8 @@ export function ChallanManagement({
                   printingChallanSlip ? 'pos-print-report-active' : ''
                 }`}
               >
-                <div className="text-center border-b border-dashed border-slate-300 pb-3">
+                <div className="flex flex-col items-center text-center border-b border-dashed border-slate-300 pb-3">
+                  <ShopLogo shop={shopSettings} size="sm" className="mb-2" />
                   <div className="text-[11px] font-mono uppercase tracking-widest text-slate-500">
                     DELIVERY CHALLAN
                   </div>

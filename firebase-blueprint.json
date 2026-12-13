@@ -442,6 +442,10 @@
           "type": "string",
           "maxLength": 10
         },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 200000
+        },
         "updatedBy": {
           "type": "string",
           "maxLength": 128,

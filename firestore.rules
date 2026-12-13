@@ -122,9 +122,9 @@ service cloud.firestore {
         isValidUsername(data.username) &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
         data.role in ['admin', 'staff'] &&
-        data.permissions is list && data.permissions.size() >= 1 && data.permissions.size() <= 6 &&
+        data.permissions is list && data.permissions.size() >= 1 && data.permissions.size() <= 7 &&
         data.permissions[0] is string &&
-        data.permissions.hasOnly(['pos', 'challan', 'stock', 'sales', 'customers', 'admin']) &&
+        data.permissions.hasOnly(['dashboard', 'pos', 'challan', 'stock', 'sales', 'customers', 'admin']) &&
         data.active is bool &&
         data.passwordHash is string && data.passwordHash.size() >= 1 && data.passwordHash.size() <= 128 &&
         isValidId(data.createdBy) &&
@@ -312,7 +312,7 @@ service cloud.firestore {
         ]) &&
         data.keys().hasOnly([
           'shopId', 'shopName', 'phone', 'address',
-          'receiptFooter', 'currencySymbol', 'updatedBy', 'createdAt', 'updatedAt'
+          'receiptFooter', 'currencySymbol', 'logoUrl', 'updatedBy', 'createdAt', 'updatedAt'
         ]) &&
         data.shopId == 'main_shop' &&
         data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 120 &&
@@ -320,6 +320,7 @@ service cloud.firestore {
         data.address is string && data.address.size() <= 250 &&
         data.receiptFooter is string && data.receiptFooter.size() <= 250 &&
         data.currencySymbol is string && data.currencySymbol.size() >= 1 && data.currencySymbol.size() <= 10 &&
+        (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 200000)) &&
         isValidId(data.updatedBy) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;

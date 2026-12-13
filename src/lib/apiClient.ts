@@ -258,6 +258,7 @@ export function mapShopSettingsDoc(id: string, d: Record<string, unknown>): Shop
     address: String(d.address || ''),
     receiptFooter: String(d.receiptFooter || ''),
     currencySymbol: String(d.currencySymbol || '৳'),
+    logoUrl: typeof d.logoUrl === 'string' ? d.logoUrl : '',
     updatedBy: String(d.updatedBy || ''),
     createdAt: tsToIso(d.createdAt),
     updatedAt: tsToIso(d.updatedAt),
@@ -1846,13 +1847,16 @@ export async function apiRequest<T>(
   if (path === '/api/pos/shop-settings' && method === 'PUT') {
     const fbUid = requireAuthUid();
     const ref = doc(db, 'shop_settings', 'default');
-    const payload = {
+    const cleanLogoUrl =
+      typeof body.logoUrl === 'string' ? body.logoUrl.trim().slice(0, 195000) : undefined;
+    const payload: Record<string, unknown> = {
       shopId: SHOP_ID,
       shopName: clampStr(String(body.shopName || 'VoltGrid Battery House'), 120) || 'VoltGrid Battery House',
       phone: clampStr(String(body.phone || ''), 30),
       address: clampStr(String(body.address || ''), 250),
       receiptFooter: clampStr(String(body.receiptFooter || ''), 250),
       currencySymbol: clampStr(String(body.currencySymbol || '৳'), 10) || '৳',
+      ...(cleanLogoUrl !== undefined ? { logoUrl: cleanLogoUrl } : {}),
       updatedBy: fbUid,
       updatedAt: serverTimestamp(),
     };

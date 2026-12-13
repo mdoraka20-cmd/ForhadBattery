@@ -6,9 +6,10 @@ export type ChallanStatus = 'pending' | 'partial' | 'delivered';
 export type SmsProviderPreset = 'bulksmsbd' | 'greenweb' | 'mimsms' | 'custom';
 export type UserRole = 'admin' | 'staff';
 
-export type AppPermission = 'pos' | 'challan' | 'stock' | 'sales' | 'customers' | 'admin';
+export type AppPermission = 'dashboard' | 'pos' | 'challan' | 'stock' | 'sales' | 'customers' | 'admin';
 
 export const ALL_PERMISSIONS: Array<{ id: AppPermission; label: string; desc: string }> = [
+  { id: 'dashboard', label: 'ড্যাশবোর্ড', desc: 'বিক্রি, লাভ, বকেয়া ও স্টকের লাইভ সারাংশ' },
   { id: 'pos', label: 'POS বিলিং', desc: 'পণ্য বিক্রি ও ইনভয়েস তৈরি' },
   { id: 'challan', label: 'চালান ও ডেলিভারি', desc: 'পেন্ডিং চালান, ফুল/আংশিক ডেলিভারি ও তালিকা' },
   { id: 'stock', label: 'স্টক ম্যানেজমেন্ট', desc: 'ব্যাটারি যোগ, স্টক আপডেট ও এডিট' },
@@ -144,6 +145,7 @@ export interface ShopSettings {
   address: string;
   receiptFooter: string;
   currencySymbol: string;
+  logoUrl?: string;
   updatedBy: string;
   createdAt?: string;
   updatedAt?: string;

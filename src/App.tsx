@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { collection, limit, onSnapshot, query, where } from 'firebase/firestore';
 import {
-  BatteryCharging,
+  LayoutDashboard,
   LogOut,
   Menu,
   Package,
@@ -16,9 +16,11 @@ import { AdminPanel } from './components/AdminPanel';
 import { AuthGate } from './components/AuthGate';
 import { ChallanManagement } from './components/ChallanManagement';
 import { CustomerDatabase } from './components/CustomerDatabase';
+import { DashboardOverview } from './components/DashboardOverview';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PosTerminal } from './components/PosTerminal';
 import { SalesAccounting } from './components/SalesAccounting';
+import { ShopLogo } from './components/ShopLogo';
 import { StockManagement } from './components/StockManagement';
 import {
   mapAuditLogDoc,
@@ -69,8 +71,8 @@ function PosWorkspace({
 }) {
   const [liveUser, setLiveUser] = useState<AppUser>(session.user);
   const [activeTab, setActiveTab] = useState<ActiveTab>(
-    session.user.role === 'admin'
-      ? 'pos'
+    session.user.role === 'admin' || session.user.permissions.includes('dashboard')
+      ? 'dashboard'
       : session.user.permissions[0] || 'pos'
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -272,6 +274,7 @@ function PosWorkspace({
     icon: typeof ShoppingCart;
     suffix?: string;
   }> = [
+    { id: 'dashboard', label: 'ড্যাশবোর্ড', icon: LayoutDashboard },
     { id: 'pos', label: 'POS বিলিং', icon: ShoppingCart },
     {
       id: 'challan',
@@ -300,9 +303,7 @@ function PosWorkspace({
       {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-64 md:flex-col bg-slate-950 text-white shrink-0 border-r border-slate-800/80">
         <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-800/90">
-          <div className="w-8 h-8 rounded-lg bg-amber-400/15 border border-amber-400/30 flex items-center justify-center shrink-0">
-            <BatteryCharging className="w-4.5 h-4.5 text-amber-400" />
-          </div>
+          <ShopLogo shop={shopSettings} size="xs" />
           <span className="font-display font-bold text-base tracking-tight truncate text-white">
             {shopSettings.shopName}
           </span>
@@ -371,7 +372,7 @@ function PosWorkspace({
           <aside className="relative w-72 max-w-[85vw] bg-slate-950 text-white flex flex-col h-full z-10 border-r border-slate-800">
             <div className="h-14 px-4 flex items-center justify-between border-b border-slate-800">
               <div className="flex items-center gap-2 min-w-0">
-                <BatteryCharging className="w-4 h-4 text-amber-400 shrink-0" />
+                <ShopLogo shop={shopSettings} size="xs" />
                 <span className="font-display font-bold text-sm truncate">
                   {shopSettings.shopName}
                 </span>
@@ -493,6 +494,17 @@ function PosWorkspace({
         </header>
 
         <main className="flex-1 p-3 sm:p-6 pb-20 md:pb-6 max-w-[1440px] w-full mx-auto min-w-0">
+          {activeTab === 'dashboard' && hasPerm('dashboard') && (
+            <DashboardOverview
+              user={liveUser}
+              products={products}
+              customers={customers}
+              sales={sales}
+              challans={challans}
+              shopSettings={shopSettings}
+              onNavigate={(tab) => setActiveTab(tab)}
+            />
+          )}
           {activeTab === 'pos' && hasPerm('pos') && (
             <PosTerminal
               session={effectiveSession}
@@ -573,17 +585,19 @@ function PosWorkspace({
             const Icon = item.icon;
             const active = activeTab === item.id;
             const shortLabel =
-              item.id === 'pos'
-                ? 'POS'
-                : item.id === 'challan'
-                  ? 'চালান'
-                  : item.id === 'stock'
-                    ? 'স্টক'
-                    : item.id === 'sales'
-                      ? 'ইনভয়েস'
-                      : item.id === 'customers'
-                        ? 'কাস্টমার'
-                        : 'এডমিন';
+              item.id === 'dashboard'
+                ? 'ড্যাশবোর্ড'
+                : item.id === 'pos'
+                  ? 'POS'
+                  : item.id === 'challan'
+                    ? 'চালান'
+                    : item.id === 'stock'
+                      ? 'স্টক'
+                      : item.id === 'sales'
+                        ? 'ইনভয়েস'
+                        : item.id === 'customers'
+                          ? 'কাস্টমার'
+                          : 'এডমিন';
             return (
               <button
                 key={item.id}
