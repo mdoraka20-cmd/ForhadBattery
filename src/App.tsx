@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { collection, limit, onSnapshot, query, where } from 'firebase/firestore';
 import {
   BatteryCharging,
   LogOut,
@@ -19,7 +20,19 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { PosTerminal } from './components/PosTerminal';
 import { SalesAccounting } from './components/SalesAccounting';
 import { StockManagement } from './components/StockManagement';
-import { apiRequest } from './lib/apiClient';
+import {
+  mapAuditLogDoc,
+  mapChallanDoc,
+  mapCustomerDoc,
+  mapPosUserDoc,
+  mapProductDoc,
+  mapSaleDoc,
+  mapShopSettingsDoc,
+  mapSmsLogDoc,
+  mapSmsSettingsDoc,
+  setSessionUser,
+} from './lib/apiClient';
+import { db, handleFirestoreError, OperationType } from './lib/firebase';
 import type {
   ActiveTab,
   AdminAuditLog,
@@ -46,22 +59,6 @@ const DEFAULT_SHOP: ShopSettings = {
   currencySymbol: '৳',
   updatedBy: 'system',
 };
-
-interface PosStateResponse {
-  ok: boolean;
-  user: AppUser;
-  products: BatteryProduct[];
-  customers: Customer[];
-  sales: SaleInvoice[];
-  challans: DeliveryChallan[];
-  shopSettings: ShopSettings;
-  smsEnabled: boolean;
-  autoSendOnSale: boolean;
-  smsSettings: SmsSettings | null;
-  smsLogs: SmsLog[];
-  auditLogs: AdminAuditLog[];
-  users: AppUser[];
-}
 
 function PosWorkspace({
   session,
@@ -100,110 +97,166 @@ function PosWorkspace({
     [liveUser]
   );
 
+  const isPosAdmin = liveUser.role === 'admin';
+
+  // OnSnapshot handles live multi-device updates automatically; keep no-op callback for child components
   const refreshState = useCallback(async () => {
-    try {
-      const data = await apiRequest<PosStateResponse>('/api/pos/state', {
-        token: session.token,
-      });
-      if (data?.user) setLiveUser(data.user);
-      if (data?.products) setProducts(data.products);
-      if (data?.customers) setCustomers(data.customers);
-      if (data?.sales) setSales(data.sales);
-      if (data?.challans) setChallans(data.challans);
-      if (data?.shopSettings) setShopSettings(data.shopSettings);
-      setSmsEnabled(Boolean(data?.smsEnabled));
-      setSmsSettings(data?.smsSettings ?? null);
-      if (data?.smsLogs) setSmsLogs(data.smsLogs);
-      if (data?.auditLogs) setAuditLogs(data.auditLogs);
-      if (data?.users) setUsers(data.users);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : '';
-      if (msg.includes('সেশন শেষ') || msg.includes('অ্যাকাউন্টটি নিষ্ক্রিয়')) {
-        onSignOut();
-      }
-    }
-  }, [session.token, onSignOut]);
+    // Firestore onSnapshot listeners update state in real-time across all devices
+  }, []);
 
+  const activeUserId = session.user.id;
+
+  // Real-time Firestore onSnapshot listeners for shared POS collections
   useEffect(() => {
-    void refreshState();
-  }, [refreshState]);
+    if (!activeUserId) return;
 
-  // Real-time synchronization:
-  // 1. Storage events for multi-tab synchronization in static cPanel deployment
-  // 2. Network SSE ONLY when running full-stack dev server (never in static mock mode)
-  useEffect(() => {
-    function handleStorageChange(e: StorageEvent) {
-      if (e.key === 'voltgrid_pos_store_v2') {
-        void refreshState();
-      }
-    }
-    window.addEventListener('storage', handleStorageChange);
+    const unsubProducts = onSnapshot(
+      query(collection(db, 'products'), where('shopId', '==', SHOP_ID), limit(500)),
+      (snap) => {
+        const list = snap.docs
+          .map((d) => mapProductDoc(d.id, d.data() as Record<string, unknown>))
+          .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        setProducts(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'products')
+    );
 
-    // If running in static cPanel mode with mock static token, do NOT attempt network fetch to /api/events!
-    // Apache mod_security on cPanel returns 403 on non-existent endpoints which causes unwanted logouts.
-    if (session.token.startsWith('mock-static-token-')) {
-      return () => {
-        window.removeEventListener('storage', handleStorageChange);
-      };
-    }
+    const unsubCustomers = onSnapshot(
+      query(collection(db, 'customers'), where('shopId', '==', SHOP_ID), limit(500)),
+      (snap) => {
+        const list = snap.docs
+          .map((d) => mapCustomerDoc(d.id, d.data() as Record<string, unknown>))
+          .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        setCustomers(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'customers')
+    );
 
-    let closed = false;
-    let controller = new AbortController();
-    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    const unsubSales = onSnapshot(
+      query(collection(db, 'sales'), where('shopId', '==', SHOP_ID), limit(500)),
+      (snap) => {
+        const list = snap.docs
+          .map((d) => mapSaleDoc(d.id, d.data() as Record<string, unknown>))
+          .sort((a, b) => (b.createdAt || b.saleDate || '').localeCompare(a.createdAt || a.saleDate || ''));
+        setSales(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'sales')
+    );
 
-    async function connectSse() {
-      if (closed) return;
-      controller = new AbortController();
-      try {
-        const res = await fetch('/api/events', {
-          headers: { Authorization: `Bearer ${session.token}` },
-          signal: controller.signal,
-        });
-        if (!res.ok || !res.body) {
-          // Do NOT call onSignOut() on SSE stream failure! Network drops should never log user out.
-          return;
+    const unsubChallans = onSnapshot(
+      query(collection(db, 'challans'), where('shopId', '==', SHOP_ID), limit(500)),
+      (snap) => {
+        const list = snap.docs
+          .map((d) => mapChallanDoc(d.id, d.data() as Record<string, unknown>))
+          .sort((a, b) => (b.deliveredAt || '').localeCompare(a.deliveredAt || ''));
+        setChallans(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'challans')
+    );
+
+    const unsubShop = onSnapshot(
+      query(collection(db, 'shop_settings'), where('shopId', '==', SHOP_ID), limit(5)),
+      (snap) => {
+        if (!snap.empty) {
+          const d = snap.docs[0];
+          setShopSettings(mapShopSettingsDoc(d.id, d.data() as Record<string, unknown>));
         }
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = '';
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'shop_settings')
+    );
 
-        while (!closed) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() ?? '';
-          for (const line of lines) {
-            if (!line.startsWith('data:')) continue;
-            try {
-              const evt = JSON.parse(line.slice(5).trim()) as { type?: string };
-              if (evt.type === 'sync') {
-                void refreshState();
-              }
-            } catch {
-              // ignore heartbeat/malformed chunk
+    const unsubPosUsers = onSnapshot(
+      query(collection(db, 'pos_users'), where('shopId', '==', SHOP_ID), limit(100)),
+      (snap) => {
+        const list: AppUser[] = snap.docs.map((d) => {
+          const u = mapPosUserDoc(d.id, d.data() as Record<string, unknown>);
+          return {
+            id: u.id,
+            username: u.username,
+            name: u.name,
+            role: u.role,
+            permissions: u.permissions,
+            active: u.active,
+            createdAt: u.createdAt,
+            updatedAt: u.updatedAt,
+          };
+        });
+        setUsers(list);
+
+        const currentMatch = list.find((u) => u.id === session.user.id);
+        if (currentMatch) {
+          if (!currentMatch.active) {
+            setSessionUser(null);
+            onSignOut();
+          } else {
+            setLiveUser(currentMatch);
+            if (localStorage.getItem('voltgrid_pos_session_v3')) {
+              setSessionUser(currentMatch);
             }
           }
         }
-      } catch {
-        // Reconnect on transient drop unless unmounted
-      }
-      if (!closed) {
-        reconnectTimer = setTimeout(() => {
-          void connectSse();
-        }, 5000);
-      }
-    }
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'pos_users')
+    );
 
-    void connectSse();
+    const unsubSmsLogs = onSnapshot(
+      query(collection(db, 'sms_logs'), where('shopId', '==', SHOP_ID), limit(200)),
+      (snap) => {
+        const list = snap.docs
+          .map((d) => mapSmsLogDoc(d.id, d.data() as Record<string, unknown>))
+          .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        setSmsLogs(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'sms_logs')
+    );
 
     return () => {
-      closed = true;
-      window.removeEventListener('storage', handleStorageChange);
-      if (reconnectTimer) clearTimeout(reconnectTimer);
-      controller.abort();
+      unsubProducts();
+      unsubCustomers();
+      unsubSales();
+      unsubChallans();
+      unsubShop();
+      unsubPosUsers();
+      unsubSmsLogs();
     };
-  }, [session.token, refreshState]);
+  }, [activeUserId, session.user.id, onSignOut]);
+
+  // Admin-only real-time listeners (SMS API keys & Audit logs)
+  useEffect(() => {
+    if (!activeUserId || !isPosAdmin) return;
+
+    const unsubSmsSettings = onSnapshot(
+      query(collection(db, 'sms_settings'), where('shopId', '==', SHOP_ID), limit(5)),
+      (snap) => {
+        if (!snap.empty) {
+          const d = snap.docs[0];
+          const cfg = mapSmsSettingsDoc(d.id, d.data() as Record<string, unknown>);
+          setSmsSettings(cfg);
+          setSmsEnabled(cfg.enabled);
+        } else {
+          setSmsSettings(null);
+          setSmsEnabled(false);
+        }
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'sms_settings')
+    );
+
+    const unsubAudit = onSnapshot(
+      query(collection(db, 'admin_audit_logs'), where('shopId', '==', SHOP_ID), limit(200)),
+      (snap) => {
+        const list = snap.docs
+          .map((d) => mapAuditLogDoc(d.id, d.data() as Record<string, unknown>))
+          .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        setAuditLogs(list);
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'admin_audit_logs')
+    );
+
+    return () => {
+      unsubSmsSettings();
+      unsubAudit();
+    };
+  }, [activeUserId, isPosAdmin]);
 
   const pendingChallanCount = useMemo(
     () =>
@@ -245,15 +298,17 @@ function PosWorkspace({
   return (
     <div className="min-h-screen bg-slate-50 flex overflow-x-hidden">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col bg-slate-900 text-white shrink-0">
-        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-800">
-          <BatteryCharging className="w-5 h-5 text-amber-400 shrink-0" />
-          <span className="font-display font-bold text-base tracking-tight truncate">
+      <aside className="hidden md:flex md:w-64 md:flex-col bg-slate-950 text-white shrink-0 border-r border-slate-800/80">
+        <div className="h-16 px-5 flex items-center gap-2.5 border-b border-slate-800/90">
+          <div className="w-8 h-8 rounded-lg bg-amber-400/15 border border-amber-400/30 flex items-center justify-center shrink-0">
+            <BatteryCharging className="w-4.5 h-4.5 text-amber-400" />
+          </div>
+          <span className="font-display font-bold text-base tracking-tight truncate text-white">
             {shopSettings.shopName}
           </span>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1">
+        <nav className="flex-1 p-3 space-y-1.5">
           {visibleNav.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -262,20 +317,22 @@ function PosWorkspace({
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-semibold rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-white text-slate-900'
-                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md shadow-blue-950/50'
+                    : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
                 }`}
               >
                 <span className="inline-flex items-center gap-3">
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}`} />
                   <span>{item.label}</span>
                 </span>
                 {item.suffix && (
                   <span
-                    className={`font-mono text-xs ${
-                      active ? 'text-amber-700 font-bold' : 'text-amber-400'
+                    className={`font-mono text-xs font-bold px-1.5 py-0.5 rounded-md ${
+                      active
+                        ? 'bg-white/20 text-white'
+                        : 'bg-amber-400/15 text-amber-300'
                     }`}
                   >
                     {item.suffix}
@@ -286,17 +343,17 @@ function PosWorkspace({
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-800 space-y-3">
-          <div className="text-xs">
+        <div className="p-4 border-t border-slate-800/90 space-y-3">
+          <div className="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2.5 text-xs">
             <div className="font-semibold text-white truncate">{liveUser.name}</div>
-            <div className="font-mono text-[11px] text-slate-400 truncate">
+            <div className="font-mono text-[11px] text-cyan-300/90 truncate mt-0.5">
               {liveUser.role === 'admin' ? 'Admin' : 'Staff'} · @{liveUser.username}
             </div>
           </div>
           <button
             type="button"
             onClick={onSignOut}
-            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium bg-slate-800 text-slate-200 rounded-lg hover:bg-slate-700 transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold bg-slate-800/90 hover:bg-rose-600/90 text-slate-200 hover:text-white border border-slate-700/70 hover:border-rose-500 rounded-xl transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>লগআউট</span>
@@ -311,7 +368,7 @@ function PosWorkspace({
             className="fixed inset-0 bg-slate-900/50"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-slate-900 text-white flex flex-col h-full z-10">
+          <aside className="relative w-72 max-w-[85vw] bg-slate-950 text-white flex flex-col h-full z-10 border-r border-slate-800">
             <div className="h-14 px-4 flex items-center justify-between border-b border-slate-800">
               <div className="flex items-center gap-2 min-w-0">
                 <BatteryCharging className="w-4 h-4 text-amber-400 shrink-0" />
@@ -328,7 +385,7 @@ function PosWorkspace({
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
+            <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
               {visibleNav.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -340,30 +397,40 @@ function PosWorkspace({
                       setActiveTab(item.id);
                       setMobileMenuOpen(false);
                     }}
-                    className={`w-full min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-medium rounded-lg ${
-                      active ? 'bg-white text-slate-900' : 'text-slate-300 hover:bg-slate-800'
+                    className={`w-full min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm font-semibold rounded-xl transition-all ${
+                      active
+                        ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md'
+                        : 'text-slate-300 hover:bg-slate-800'
                     }`}
                   >
                     <span className="inline-flex items-center gap-3">
                       <Icon className="w-4 h-4 shrink-0" />
                       <span>{item.label}</span>
                     </span>
-                    {item.suffix && <span className="font-mono text-xs">{item.suffix}</span>}
+                    {item.suffix && (
+                      <span
+                        className={`font-mono text-xs font-bold ${
+                          active ? 'text-white' : 'text-amber-300'
+                        }`}
+                      >
+                        {item.suffix}
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </nav>
             <div className="p-4 border-t border-slate-800 space-y-3">
-              <div className="text-xs">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
                 <div className="font-semibold text-white truncate">{liveUser.name}</div>
-                <div className="font-mono text-[11px] text-slate-400 truncate">
+                <div className="font-mono text-[11px] text-cyan-300 truncate">
                   {liveUser.role === 'admin' ? 'Admin' : 'Staff'} · @{liveUser.username}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onSignOut}
-                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium bg-slate-800 text-slate-200 rounded-lg"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white rounded-xl transition-colors"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>লগআউট</span>
@@ -375,7 +442,7 @@ function PosWorkspace({
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-14 sm:h-16 bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between gap-3 sm:gap-6 shrink-0 no-print">
+        <header className="h-14 sm:h-16 bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between gap-3 sm:gap-6 shrink-0 no-print shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
@@ -390,12 +457,17 @@ function PosWorkspace({
             </h1>
           </div>
 
-          <div className="hidden lg:flex items-center gap-3 text-xs text-slate-500 whitespace-nowrap shrink-0">
-            <span>রিয়েল-টাইম সিংক</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono">{pendingChallanCount} পেন্ডিং চালান</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono">{sales.length} ইনভয়েস</span>
+          <div className="hidden lg:flex items-center gap-2 text-xs whitespace-nowrap shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span>রিয়েল-টাইম সিংক</span>
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-mono font-semibold tabular-nums">
+              {pendingChallanCount} পেন্ডিং চালান
+            </span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-mono font-semibold tabular-nums">
+              {sales.length} ইনভয়েস
+            </span>
           </div>
 
           <div className="shrink-0 flex items-center gap-2">
@@ -403,7 +475,7 @@ function PosWorkspace({
               <button
                 type="button"
                 onClick={() => setActiveTab('challan')}
-                className="hidden sm:inline-flex px-3 py-2 border border-slate-200 bg-white text-slate-800 text-xs font-semibold rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hidden sm:inline-flex px-3.5 py-2 bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
               >
                 পেন্ডিং চালান ({pendingChallanCount})
               </button>
@@ -412,7 +484,7 @@ function PosWorkspace({
               <button
                 type="button"
                 onClick={() => setActiveTab('pos')}
-                className="px-3.5 sm:px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3.5 sm:px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
               >
                 নতুন বিল
               </button>
@@ -518,7 +590,7 @@ function PosWorkspace({
                 type="button"
                 onClick={() => setActiveTab(item.id)}
                 className={`relative h-full flex flex-col items-center justify-center gap-0.5 px-1 transition-colors ${
-                  active ? 'text-slate-900 font-semibold' : 'text-slate-500'
+                  active ? 'text-blue-600 font-bold' : 'text-slate-500'
                 }`}
               >
                 <div className="relative">

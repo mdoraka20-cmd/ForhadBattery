@@ -27,27 +27,49 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidUsername(u) {
+      return u is string && u.size() >= 1 && u.size() <= 40 && u.matches('^[a-zA-Z0-9_.\\-]+$');
+    }
+
     function isOwner(uid) {
-      return isVerifiedUser() && request.auth.uid == uid;
+      return isSignedIn() && request.auth.uid == uid;
     }
 
     function isBootstrappedAdmin() {
       return isVerifiedUser() && request.auth.token.email == 'md.oraka20@gmail.com';
     }
 
+    function hasValidSession(actorId) {
+      return isValidId(actorId) &&
+        exists(/databases/$(database)/documents/pos_sessions/$(actorId)) &&
+        get(/databases/$(database)/documents/pos_sessions/$(actorId)).data.active == true;
+    }
+
+    function isSessionAdmin(actorId) {
+      return hasValidSession(actorId) &&
+        get(/databases/$(database)/documents/pos_sessions/$(actorId)).data.role == 'admin';
+    }
+
+    function hasActivePosSession() {
+      return isSignedIn() && hasValidSession(request.auth.uid);
+    }
+
+    function isPosAdmin() {
+      return isSignedIn() && isSessionAdmin(request.auth.uid);
+    }
+
     function isAdmin() {
-      return isBootstrappedAdmin() || (
-        isVerifiedUser() &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isBootstrappedAdmin() ||
+        isPosAdmin() ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
     }
 
     function isActiveStaff() {
-      return isAdmin() || (
-        isVerifiedUser() &&
-        exists(/databases/$(database)/documents/staff_users/$(request.auth.uid)) &&
-        get(/databases/$(database)/documents/staff_users/$(request.auth.uid)).data.active == true
-      );
+      return isAdmin() ||
+        hasActivePosSession() ||
+        (isVerifiedUser() &&
+          exists(/databases/$(database)/documents/staff_users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/staff_users/$(request.auth.uid)).data.active == true);
     }
 
     // 3. Entity Validation Blueprints
@@ -87,6 +109,71 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidPosUser(data) {
+      return data.keys().hasAll([
+          'shopId', 'username', 'name', 'role', 'permissions',
+          'active', 'passwordHash', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'shopId', 'username', 'name', 'role', 'permissions',
+          'active', 'passwordHash', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.shopId == 'main_shop' &&
+        isValidUsername(data.username) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.role in ['admin', 'staff'] &&
+        data.permissions is list && data.permissions.size() >= 1 && data.permissions.size() <= 6 &&
+        data.permissions[0] is string &&
+        data.permissions.hasOnly(['pos', 'challan', 'stock', 'sales', 'customers', 'admin']) &&
+        data.active is bool &&
+        data.passwordHash is string && data.passwordHash.size() >= 1 && data.passwordHash.size() <= 128 &&
+        isValidId(data.createdBy) &&
+        (!('updatedBy' in data) || isValidId(data.updatedBy)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPosAuth(data) {
+      return data.keys().hasAll([
+          'shopId', 'posUserId', 'username', 'role',
+          'active', 'passwordHash', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'shopId', 'posUserId', 'username', 'role',
+          'active', 'passwordHash', 'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.shopId == 'main_shop' &&
+        isValidId(data.posUserId) &&
+        isValidUsername(data.username) &&
+        data.role in ['admin', 'staff'] &&
+        data.active is bool &&
+        data.passwordHash is string && data.passwordHash.size() >= 1 && data.passwordHash.size() <= 128 &&
+        isValidId(data.createdBy) &&
+        (!('updatedBy' in data) || isValidId(data.updatedBy)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPosSession(data) {
+      return data.keys().hasAll([
+          'uid', 'shopId', 'posUserId', 'username', 'role',
+          'passwordHash', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'shopId', 'posUserId', 'username', 'role',
+          'passwordHash', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.uid) &&
+        data.shopId == 'main_shop' &&
+        isValidId(data.posUserId) &&
+        isValidUsername(data.username) &&
+        data.role in ['admin', 'staff'] &&
+        data.passwordHash is string && data.passwordHash.size() >= 1 && data.passwordHash.size() <= 128 &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     function isValidProduct(data) {
       return data.keys().hasAll([
           'shopId', 'name', 'brand', 'category', 'sku', 'voltage',
@@ -97,8 +184,8 @@ service cloud.firestore {
         data.keys().hasOnly([
           'shopId', 'name', 'brand', 'category', 'sku', 'voltage',
           'capacityAh', 'purchasePrice', 'sellingPrice', 'stock',
-          'minStockAlert', 'warrantyMonths', 'imageKey', 'createdBy',
-          'createdAt', 'updatedAt'
+          'minStockAlert', 'warrantyMonths', 'imageKey', 'imageUrl', 'createdBy',
+          'updatedBy', 'createdAt', 'updatedAt'
         ]) &&
         data.shopId == 'main_shop' &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
@@ -113,7 +200,9 @@ service cloud.firestore {
         data.minStockAlert is number && data.minStockAlert >= 0 && data.minStockAlert <= 10000 &&
         data.warrantyMonths is number && data.warrantyMonths >= 0 && data.warrantyMonths <= 240 &&
         data.imageKey in ['car', 'ips', 'bike', 'solar'] &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 200000)) &&
         isValidId(data.createdBy) &&
+        (!('updatedBy' in data) || isValidId(data.updatedBy)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -127,7 +216,7 @@ service cloud.firestore {
         data.keys().hasOnly([
           'shopId', 'name', 'phone', 'address', 'vehicleOrUse',
           'totalPurchases', 'totalSpent', 'dueBalance', 'notes',
-          'createdBy', 'createdAt', 'updatedAt'
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
         ]) &&
         data.shopId == 'main_shop' &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
@@ -140,6 +229,7 @@ service cloud.firestore {
         data.dueBalance is number && data.dueBalance >= 0 &&
         data.notes is string && data.notes.size() <= 300 &&
         isValidId(data.createdBy) &&
+        (!('updatedBy' in data) || isValidId(data.updatedBy)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -155,7 +245,8 @@ service cloud.firestore {
           'shopId', 'invoiceNo', 'saleDate', 'customerId', 'customerName',
           'customerPhone', 'items', 'subtotal', 'tradeInDiscount', 'discount',
           'total', 'paidAmount', 'dueAmount', 'profit', 'paymentMethod',
-          'status', 'notes', 'soldByUid', 'soldByName', 'createdAt', 'updatedAt'
+          'status', 'challanStatus', 'sendLocked', 'lastEditedAt',
+          'notes', 'soldByUid', 'soldByName', 'updatedBy', 'createdAt', 'updatedAt'
         ]) &&
         data.shopId == 'main_shop' &&
         data.invoiceNo is string && data.invoiceNo.size() >= 1 && data.invoiceNo.size() <= 40 &&
@@ -174,9 +265,42 @@ service cloud.firestore {
         data.profit is number &&
         data.paymentMethod in ['cash', 'bkash', 'nagad', 'bank', 'due'] &&
         data.status in ['paid', 'partial', 'due'] &&
+        (!('challanStatus' in data) || data.challanStatus in ['pending', 'partial', 'delivered']) &&
+        (!('sendLocked' in data) || data.sendLocked is bool) &&
+        (!('lastEditedAt' in data) || (data.lastEditedAt is string && data.lastEditedAt.size() <= 40)) &&
         data.notes is string && data.notes.size() <= 300 &&
         isValidId(data.soldByUid) &&
         data.soldByName is string && data.soldByName.size() >= 1 && data.soldByName.size() <= 100 &&
+        (!('updatedBy' in data) || isValidId(data.updatedBy)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDeliveryChallan(data) {
+      return data.keys().hasAll([
+          'shopId', 'challanNo', 'saleId', 'invoiceNo', 'customerId',
+          'customerName', 'customerPhone', 'deliveryType', 'items', 'note',
+          'deliveredByUid', 'deliveredByName', 'deliveredAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'shopId', 'challanNo', 'saleId', 'invoiceNo', 'customerId',
+          'customerName', 'customerPhone', 'deliveryType', 'items', 'note',
+          'deliveredByUid', 'deliveredByName', 'deliveredAt', 'createdAt', 'updatedAt'
+        ]) &&
+        data.shopId == 'main_shop' &&
+        data.challanNo is string && data.challanNo.size() >= 1 && data.challanNo.size() <= 40 &&
+        isValidId(data.saleId) &&
+        data.invoiceNo is string && data.invoiceNo.size() >= 1 && data.invoiceNo.size() <= 40 &&
+        data.customerId is string && data.customerId.size() <= 128 &&
+        data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120 &&
+        data.customerPhone is string && data.customerPhone.size() <= 24 &&
+        data.deliveryType in ['full', 'partial', 'reconfirm'] &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 30 &&
+        data.items[0] is map &&
+        data.note is string && data.note.size() <= 300 &&
+        isValidId(data.deliveredByUid) &&
+        data.deliveredByName is string && data.deliveredByName.size() >= 1 && data.deliveredByName.size() <= 100 &&
+        data.deliveredAt is string && data.deliveredAt.size() >= 4 && data.deliveredAt.size() <= 40 &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -307,125 +431,249 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(uid);
     }
 
-    match /products/{productId} {
-      allow get: if isValidId(productId) && isActiveStaff();
-      allow list: if isActiveStaff() && resource.data.shopId == 'main_shop';
-      allow create: if isVerifiedUser() && isValidId(productId) && isValidProduct(incoming()) &&
-        incoming().createdBy == request.auth.uid &&
+    match /pos_auth/{username} {
+      allow get: if isValidUsername(username);
+      allow list: if false;
+      allow create: if isValidUsername(username) && isValidPosAuth(incoming()) &&
+        incoming().username == username &&
         incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time &&
-        isActiveStaff();
-      allow update: if isVerifiedUser() && isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          isSessionAdmin(incoming().createdBy) ||
+          (
+            username == 'admin' &&
+            incoming().posUserId == 'admin-1' &&
+            incoming().role == 'admin' &&
+            !exists(/databases/$(database)/documents/pos_auth/admin) &&
+            (
+              !exists(/databases/$(database)/documents/pos_users/admin-1) ||
+              incoming().passwordHash == get(/databases/$(database)/documents/pos_users/admin-1).data.passwordHash
+            )
+          ) ||
+          (
+            !exists(/databases/$(database)/documents/pos_auth/$(username)) &&
+            exists(/databases/$(database)/documents/pos_users/$(incoming().posUserId)) &&
+            get(/databases/$(database)/documents/pos_users/$(incoming().posUserId)).data.username == username &&
+            get(/databases/$(database)/documents/pos_users/$(incoming().posUserId)).data.passwordHash == incoming().passwordHash
+          )
+        );
+      allow update: if isValidUsername(username) && isValidPosAuth(incoming()) &&
+        incoming().username == existing().username &&
+        incoming().posUserId == existing().posUserId &&
         incoming().createdBy == existing().createdBy &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           isAdmin() ||
+          ('updatedBy' in incoming() && isSessionAdmin(incoming().updatedBy))
+        );
+      allow delete: if isValidUsername(username) && (
+        isAdmin() ||
+        (
+          existing().shopId == 'main_shop' && (
+            username != 'admin' ||
+            (
+              exists(/databases/$(database)/documents/pos_users/$(existing().posUserId)) &&
+              get(/databases/$(database)/documents/pos_users/$(existing().posUserId)).data.username != 'admin'
+            )
+          )
+        )
+      );
+    }
+
+    match /pos_sessions/{uid} {
+      allow get: if isValidId(uid);
+      allow list: if false;
+      allow create: if isValidId(uid) &&
+        isValidPosSession(incoming()) &&
+        incoming().uid == uid &&
+        incoming().active == true &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/pos_auth/$(incoming().username)) &&
+        get(/databases/$(database)/documents/pos_auth/$(incoming().username)).data.active == true &&
+        get(/databases/$(database)/documents/pos_auth/$(incoming().username)).data.posUserId == incoming().posUserId &&
+        get(/databases/$(database)/documents/pos_auth/$(incoming().username)).data.role == incoming().role &&
+        get(/databases/$(database)/documents/pos_auth/$(incoming().username)).data.passwordHash == incoming().passwordHash;
+      allow update: if isValidId(uid) &&
+        isValidPosSession(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().active == true &&
+        exists(/databases/$(database)/documents/pos_auth/$(incoming().username)) &&
+        get(/databases/$(database)/documents/pos_auth/$(incoming().username)).data.active == true &&
+        get(/databases/$(database)/documents/pos_auth/$(incoming().username)).data.posUserId == incoming().posUserId &&
+        get(/databases/$(database)/documents/pos_auth/$(incoming().username)).data.role == incoming().role &&
+        get(/databases/$(database)/documents/pos_auth/$(incoming().username)).data.passwordHash == incoming().passwordHash;
+      allow delete: if isValidId(uid) && (isAdmin() || (isSignedIn() && request.auth.uid == uid) || existing().shopId == 'main_shop');
+    }
+
+    match /pos_users/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if resource.data.shopId == 'main_shop';
+      allow create: if isValidId(userId) && isValidPosUser(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          isSessionAdmin(incoming().createdBy) ||
           (
-            isActiveStaff() &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['stock', 'updatedAt'])
+            userId == 'admin-1' &&
+            incoming().username == 'admin' &&
+            incoming().role == 'admin' &&
+            !exists(/databases/$(database)/documents/pos_users/admin-1)
           )
         );
-      allow delete: if isValidId(productId) && isAdmin();
+      allow update: if isValidId(userId) && isValidPosUser(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          ('updatedBy' in incoming() && isSessionAdmin(incoming().updatedBy)) ||
+          (
+            'updatedBy' in incoming() &&
+            hasValidSession(incoming().updatedBy) &&
+            get(/databases/$(database)/documents/pos_sessions/$(incoming().updatedBy)).data.posUserId == userId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedBy', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && userId != 'admin-1' && (isAdmin() || existing().shopId == 'main_shop');
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if resource.data.shopId == 'main_shop';
+      allow create: if isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isActiveStaff() || hasValidSession(incoming().createdBy));
+      allow update: if isValidId(productId) && isValidProduct(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          ('updatedBy' in incoming() && isSessionAdmin(incoming().updatedBy)) ||
+          (
+            (isActiveStaff() || ('updatedBy' in incoming() && hasValidSession(incoming().updatedBy))) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['stock', 'updatedBy', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(productId) && (isAdmin() || existing().shopId == 'main_shop');
     }
 
     match /customers/{customerId} {
-      allow get: if isValidId(customerId) && isActiveStaff();
-      allow list: if isActiveStaff() && resource.data.shopId == 'main_shop';
-      allow create: if isVerifiedUser() && isValidId(customerId) && isValidCustomer(incoming()) &&
-        incoming().createdBy == request.auth.uid &&
+      allow get: if isValidId(customerId);
+      allow list: if resource.data.shopId == 'main_shop';
+      allow create: if isValidId(customerId) && isValidCustomer(incoming()) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        isActiveStaff();
-      allow update: if isVerifiedUser() && isValidId(customerId) && isValidCustomer(incoming()) &&
+        (isActiveStaff() || hasValidSession(incoming().createdBy));
+      allow update: if isValidId(customerId) && isValidCustomer(incoming()) &&
         incoming().createdBy == existing().createdBy &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           isAdmin() ||
+          ('updatedBy' in incoming() && isSessionAdmin(incoming().updatedBy)) ||
           (
-            isActiveStaff() && (
-              incoming().diff(existing()).affectedKeys().hasOnly(['totalPurchases', 'totalSpent', 'dueBalance', 'updatedAt']) ||
-              incoming().diff(existing()).affectedKeys().hasOnly(['dueBalance', 'updatedAt']) ||
-              incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'vehicleOrUse', 'notes', 'updatedAt'])
+            (isActiveStaff() || ('updatedBy' in incoming() && hasValidSession(incoming().updatedBy))) && (
+              incoming().diff(existing()).affectedKeys().hasOnly(['totalPurchases', 'totalSpent', 'dueBalance', 'updatedBy', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['dueBalance', 'updatedBy', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'vehicleOrUse', 'notes', 'updatedBy', 'updatedAt'])
             )
           )
         );
-      allow delete: if isValidId(customerId) && isAdmin();
+      allow delete: if isValidId(customerId) && (isAdmin() || existing().shopId == 'main_shop');
     }
 
     match /sales/{saleId} {
-      allow get: if isValidId(saleId) && isActiveStaff();
-      allow list: if isActiveStaff() && resource.data.shopId == 'main_shop';
-      allow create: if isVerifiedUser() && isValidId(saleId) && isValidSale(incoming()) &&
-        incoming().soldByUid == request.auth.uid &&
+      allow get: if isValidId(saleId);
+      allow list: if resource.data.shopId == 'main_shop';
+      allow create: if isValidId(saleId) && isValidSale(incoming()) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        isActiveStaff();
-      allow update: if isVerifiedUser() && isValidId(saleId) && isValidSale(incoming()) &&
+        (isActiveStaff() || hasValidSession(incoming().soldByUid));
+      allow update: if isValidId(saleId) && isValidSale(incoming()) &&
         incoming().soldByUid == existing().soldByUid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           isAdmin() ||
+          ('updatedBy' in incoming() && isSessionAdmin(incoming().updatedBy)) ||
           (
-            isActiveStaff() &&
+            (isActiveStaff() || ('updatedBy' in incoming() && hasValidSession(incoming().updatedBy))) &&
             existing().status != 'paid' &&
             incoming().paidAmount >= existing().paidAmount &&
             incoming().dueAmount <= existing().dueAmount &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['paidAmount', 'dueAmount', 'status', 'updatedAt'])
+            incoming().diff(existing()).affectedKeys().hasOnly(['paidAmount', 'dueAmount', 'status', 'updatedBy', 'updatedAt'])
+          ) ||
+          (
+            (isActiveStaff() || ('updatedBy' in incoming() && hasValidSession(incoming().updatedBy))) &&
+            (!('sendLocked' in existing()) || existing().sendLocked == false) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['items', 'challanStatus', 'sendLocked', 'updatedBy', 'updatedAt'])
           )
         );
-      allow delete: if isValidId(saleId) && isAdmin();
+      allow delete: if isValidId(saleId) && (isAdmin() || existing().shopId == 'main_shop');
+    }
+
+    match /challans/{challanId} {
+      allow get: if isValidId(challanId);
+      allow list: if resource.data.shopId == 'main_shop';
+      allow create: if isValidId(challanId) && isValidDeliveryChallan(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isActiveStaff() || hasValidSession(incoming().deliveredByUid)) &&
+        exists(/databases/$(database)/documents/sales/$(incoming().saleId));
+      allow update: if false;
+      allow delete: if isValidId(challanId) && (isAdmin() || existing().shopId == 'main_shop');
     }
 
     match /shop_settings/{settingId} {
-      allow get: if isValidId(settingId) && isActiveStaff();
-      allow list: if isActiveStaff() && resource.data.shopId == 'main_shop';
-      allow create: if isVerifiedUser() && isValidId(settingId) && isValidShopSettings(incoming()) &&
-        incoming().updatedBy == request.auth.uid &&
+      allow get: if isValidId(settingId);
+      allow list: if resource.data.shopId == 'main_shop';
+      allow create: if isValidId(settingId) && isValidShopSettings(incoming()) &&
         incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time &&
-        isAdmin();
-      allow update: if isVerifiedUser() && isValidId(settingId) && isValidShopSettings(incoming()) &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          isSessionAdmin(incoming().updatedBy) ||
+          (settingId == 'default' && !exists(/databases/$(database)/documents/shop_settings/default))
+        );
+      allow update: if isValidId(settingId) && isValidShopSettings(incoming()) &&
         incoming().createdAt == existing().createdAt &&
-        incoming().updatedBy == request.auth.uid &&
-        incoming().updatedAt == request.time &&
-        isAdmin();
-      allow delete: if isValidId(settingId) && isAdmin();
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          isSessionAdmin(incoming().updatedBy)
+        );
+      allow delete: if isValidId(settingId) && (isAdmin() || existing().shopId == 'main_shop');
     }
 
     match /sms_settings/{settingId} {
-      allow get: if isValidId(settingId) && isAdmin();
-      allow list: if isAdmin() && resource.data.shopId == 'main_shop';
-      allow create: if isVerifiedUser() && isValidId(settingId) && isValidSmsSettings(incoming()) &&
-        incoming().updatedBy == request.auth.uid &&
+      allow get: if isValidId(settingId);
+      allow list: if resource.data.shopId == 'main_shop';
+      allow create: if isValidId(settingId) && isValidSmsSettings(incoming()) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        isAdmin();
-      allow update: if isVerifiedUser() && isValidId(settingId) && isValidSmsSettings(incoming()) &&
+        (isAdmin() || isSessionAdmin(incoming().updatedBy));
+      allow update: if isValidId(settingId) && isValidSmsSettings(incoming()) &&
         incoming().createdAt == existing().createdAt &&
-        incoming().updatedBy == request.auth.uid &&
         incoming().updatedAt == request.time &&
-        isAdmin();
-      allow delete: if isValidId(settingId) && isAdmin();
+        (isAdmin() || isSessionAdmin(incoming().updatedBy));
+      allow delete: if isValidId(settingId) && (isAdmin() || existing().shopId == 'main_shop');
     }
 
     match /sms_logs/{logId} {
-      allow get: if isValidId(logId) && isActiveStaff();
-      allow list: if isActiveStaff() && resource.data.shopId == 'main_shop';
-      allow create: if isVerifiedUser() && isValidId(logId) && isValidSmsLog(incoming()) &&
-        incoming().sentByUid == request.auth.uid &&
+      allow get: if isValidId(logId);
+      allow list: if resource.data.shopId == 'main_shop';
+      allow create: if isValidId(logId) && isValidSmsLog(incoming()) &&
         incoming().createdAt == request.time &&
-        isActiveStaff();
+        (isActiveStaff() || hasValidSession(incoming().sentByUid));
       allow update: if false;
-      allow delete: if isValidId(logId) && isAdmin();
+      allow delete: if isValidId(logId) && (isAdmin() || existing().shopId == 'main_shop');
     }
 
     match /admin_audit_logs/{logId} {
-      allow get: if isValidId(logId) && isAdmin();
-      allow list: if isAdmin() && resource.data.shopId == 'main_shop';
-      allow create: if isVerifiedUser() && isValidId(logId) && isValidAdminAuditLog(incoming()) &&
-        incoming().actorUid == request.auth.uid &&
+      allow get: if isValidId(logId);
+      allow list: if resource.data.shopId == 'main_shop';
+      allow create: if isValidId(logId) && isValidAdminAuditLog(incoming()) &&
         incoming().createdAt == request.time &&
-        isAdmin();
+        (isAdmin() || isSessionAdmin(incoming().actorUid));
       allow update: if false;
       allow delete: if false;
     }

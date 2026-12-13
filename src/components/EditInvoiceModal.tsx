@@ -172,8 +172,9 @@ export function EditInvoiceModal({
     <div className="fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
       <form
         onSubmit={handleSubmit}
-        className="bg-white border border-slate-200 rounded-xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden"
+        className="bg-white border border-slate-200 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-xl"
       >
+        <div className="h-1.5 bg-gradient-to-r from-blue-600 via-cyan-500 to-pink-500 shrink-0" />
         <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-slate-900">
@@ -382,7 +383,7 @@ export function EditInvoiceModal({
           <button
             type="submit"
             disabled={saving}
-            className="px-5 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+            className="px-5 py-2 text-xs font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60 cursor-pointer shadow-xs"
           >
             {saving ? 'আপডেট হচ্ছে...' : 'ইনভয়েস সেভ ও আনলক করুন'}
           </button>

@@ -294,53 +294,71 @@ export function StockManagement({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500">মোট প্রোডাক্ট মডেল (SKU)</div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
-            {stats.skuCount}
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+          <div className="h-1 bg-gradient-to-r from-blue-600 to-cyan-500" />
+          <div className="p-4">
+            <div className="text-xs font-medium text-slate-500">মোট প্রোডাক্ট মডেল (SKU)</div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-blue-700 mt-1">
+              {stats.skuCount}
+            </div>
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500">মোট স্টক সংখ্যা</div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
-            {stats.totalUnits} পিস
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+          <div className="h-1 bg-gradient-to-r from-indigo-500 to-violet-500" />
+          <div className="p-4">
+            <div className="text-xs font-medium text-slate-500">মোট স্টক সংখ্যা</div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-indigo-700 mt-1">
+              {stats.totalUnits} পিস
+            </div>
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500">মোট স্টক মূল্য (ক্রয়)</div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 mt-1">
-            {formatCurrency(stats.totalValue, currencySymbol)}
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
+          <div className="h-1 bg-gradient-to-r from-emerald-500 to-teal-500" />
+          <div className="p-4">
+            <div className="text-xs font-medium text-slate-500">মোট স্টক মূল্য (ক্রয়)</div>
+            <div className="text-2xl font-bold font-mono tabular-nums text-emerald-700 mt-1">
+              {formatCurrency(stats.totalValue, currencySymbol)}
+            </div>
           </div>
         </div>
-        <div className="bg-white border border-slate-200 rounded-xl p-4">
-          <div className="text-xs text-slate-500">লো-স্টক এলার্ট</div>
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs">
           <div
-            className={`text-2xl font-bold font-mono tabular-nums mt-1 ${
-              stats.lowCount > 0 ? 'text-amber-600' : 'text-emerald-700'
+            className={`h-1 ${
+              stats.lowCount > 0
+                ? 'bg-gradient-to-r from-amber-400 to-orange-500'
+                : 'bg-gradient-to-r from-emerald-500 to-cyan-500'
             }`}
-          >
-            {stats.lowCount} মডেল
+          />
+          <div className="p-4">
+            <div className="text-xs font-medium text-slate-500">লো-স্টক এলার্ট</div>
+            <div
+              className={`text-2xl font-bold font-mono tabular-nums mt-1 ${
+                stats.lowCount > 0 ? 'text-amber-600' : 'text-emerald-700'
+              }`}
+            >
+              {stats.lowCount} মডেল
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
           <div className="relative flex-1 min-w-0 sm:max-w-sm">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-blue-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="প্রোডাক্ট নাম, ব্র্যান্ড, SKU বা Ah খুঁজুন..."
-              className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="w-full pl-9 pr-3 py-2.5 sm:py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
           </div>
           <div className="grid grid-cols-2 sm:flex items-center gap-2">
             <select
               value={catFilter}
               onChange={(e) => setCatFilter(e.target.value as 'all' | BatteryCategory)}
-              className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white"
+              className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="all">সকল ক্যাটাগরি</option>
               {Object.entries(CATEGORY_LABELS).map(([k, v]) => (
@@ -352,7 +370,7 @@ export function StockManagement({
             <select
               value={stockFilter}
               onChange={(e) => setStockFilter(e.target.value as typeof stockFilter)}
-              className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-xs font-medium border border-slate-200 rounded-lg bg-white"
+              className="w-full sm:w-auto px-3 py-2.5 sm:py-2 text-xs font-semibold border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               <option value="all">সকল স্টক অবস্থা</option>
               <option value="in_stock">স্টক আছে</option>
@@ -366,7 +384,7 @@ export function StockManagement({
           <button
             type="button"
             onClick={() => triggerReportPrint(setPrintingStock)}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-medium border border-slate-200 bg-white text-slate-800 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2.5 sm:py-2 text-xs font-semibold border border-sky-200 bg-sky-50 text-sky-800 rounded-xl hover:bg-sky-100 cursor-pointer whitespace-nowrap"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>স্টক প্রিন্ট</span>
@@ -376,7 +394,7 @@ export function StockManagement({
               type="button"
               disabled={seeding}
               onClick={handleSeedSampleCatalog}
-              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-xs font-medium border border-slate-300 bg-white text-slate-800 rounded-lg hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800 rounded-xl hover:bg-emerald-100 cursor-pointer whitespace-nowrap"
             >
               <Database className="w-3.5 h-3.5" />
               <span>{seeding ? 'লোড হচ্ছে...' : 'নমুনা ডাটা'}</span>
@@ -385,7 +403,7 @@ export function StockManagement({
           <button
             type="button"
             onClick={openAdd}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 text-xs font-bold bg-gradient-to-r from-blue-600 to-cyan-500 text-white rounded-xl hover:from-blue-700 hover:to-cyan-600 cursor-pointer whitespace-nowrap shadow-xs"
           >
             <Plus className="w-4 h-4" />
             <span>নতুন ব্যাটারি যোগ করুন</span>
@@ -394,23 +412,24 @@ export function StockManagement({
       </div>
 
       {notice && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs px-4 py-2.5 rounded-lg">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs px-4 py-2.5 rounded-xl">
           {notice}
         </div>
       )}
 
       <div
-        className={`bg-white border border-slate-200 rounded-xl overflow-hidden ${
+        className={`bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs ${
           printingStock ? 'pos-print-report-active' : ''
         }`}
       >
-        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+        <div className="h-1 bg-gradient-to-r from-blue-600 via-cyan-500 to-violet-500 no-print" />
+        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-xs font-bold text-slate-900">
-            প্রোডাক্ট লিস্ট ও স্টক ({filtered.length} টি মডেল · মোট{' '}
-            {filtered.reduce((s, p) => s + p.stock, 0)} পিস)
+            প্রোডাক্ট লিস্ট ও স্টক <span className="font-mono text-blue-700">({filtered.length} টি মডেল · মোট{' '}
+            {filtered.reduce((s, p) => s + p.stock, 0)} পিস)</span>
           </h3>
           {stats.lowCount > 0 && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800">
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>{stats.lowCount} টি মডেল লো-স্টক</span>
             </span>
@@ -578,7 +597,7 @@ export function StockManagement({
                       <td className="py-3 px-4 text-right font-mono tabular-nums text-slate-600">
                         {formatCurrency(p.purchasePrice, currencySymbol)}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono tabular-nums font-semibold text-slate-900">
+                      <td className="py-3 px-4 text-right font-mono tabular-nums font-bold text-blue-700">
                         {formatCurrency(p.sellingPrice, currencySymbol)}
                       </td>
                       <td className="py-3 px-4">
@@ -617,11 +636,17 @@ export function StockManagement({
                       </td>
                       <td className="py-3 px-4 text-center text-xs font-medium">
                         {isOut ? (
-                          <span className="text-red-600 font-semibold">স্টক শেষ</span>
+                          <span className="inline-flex px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-bold">
+                            স্টক শেষ
+                          </span>
                         ) : isLow ? (
-                          <span className="text-amber-600 font-semibold">লো-স্টক</span>
+                          <span className="inline-flex px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-bold">
+                            লো-স্টক
+                          </span>
                         ) : (
-                          <span className="text-emerald-700">স্টক আছে</span>
+                          <span className="inline-flex px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">
+                            স্টক আছে
+                          </span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-right no-print">
@@ -749,7 +774,7 @@ export function StockManagement({
 
                   <div className="flex-1 min-w-[200px] space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 cursor-pointer whitespace-nowrap">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer whitespace-nowrap">
                         <Upload className="w-3.5 h-3.5" />
                         <span>{uploadingImg ? 'আপলোড হচ্ছে...' : 'ছবি আপলোড করুন'}</span>
                         <input
@@ -909,7 +934,7 @@ export function StockManagement({
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+                className="px-4 py-2 text-xs font-semibold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
               >
                 {saving ? 'সেভ হচ্ছে...' : 'সংরক্ষণ করুন'}
               </button>

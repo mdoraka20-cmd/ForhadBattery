@@ -1066,13 +1066,13 @@ export function AdminPanel({
             {/* Real-time Sync Info */}
             <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-2">
               <div className="flex items-center gap-2">
-                <Database className="w-4 h-4 text-slate-900" />
+                <Database className="w-4 h-4 text-emerald-600" />
                 <h4 className="text-sm font-bold text-slate-900">
-                  রিয়েল-টাইম সার্ভার সিংক চালু আছে
+                  Firebase রিয়েল-টাইম ক্লাউড সিংক চালু আছে
                 </h4>
               </div>
               <p className="text-xs text-slate-600">
-                যেকোনো ট্যাব বা ডিভাইসে বিক্রি, স্টক বা পারমিশন পরিবর্তন করলে সাথে সাথে সকল সক্রিয় ব্রাউজারে ডাটা সিংক হয়।
+                যেকোনো ডিভাইস (কম্পিউটার, মোবাইল বা cPanel ওয়েবসাইট) থেকে বিক্রি, স্টক, চালান বা পারমিশন পরিবর্তন করলে সাথে সাথে সকল সক্রিয় ডিভাইসে লাইভ ডাটা আপডেট হয়ে যাবে।
               </p>
             </div>
           </div>

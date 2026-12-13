@@ -169,7 +169,16 @@
           "enum": ["car", "ips", "bike", "solar"],
           "maxLength": 20
         },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 200000
+        },
         "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedBy": {
           "type": "string",
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
@@ -243,6 +252,11 @@
           "maxLength": 300
         },
         "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedBy": {
           "type": "string",
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
@@ -335,6 +349,18 @@
           "enum": ["paid", "partial", "due"],
           "maxLength": 20
         },
+        "challanStatus": {
+          "type": "string",
+          "enum": ["pending", "partial", "delivered"],
+          "maxLength": 20
+        },
+        "sendLocked": {
+          "type": "boolean"
+        },
+        "lastEditedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
         "notes": {
           "type": "string",
           "maxLength": 300
@@ -347,6 +373,11 @@
         "soldByName": {
           "type": "string",
           "maxLength": 100
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "createdAt": {
           "type": "string",
@@ -634,6 +665,280 @@
         }
       },
       "required": ["shopId", "action", "details", "actorUid", "actorEmail", "createdAt"]
+    },
+    "DeliveryChallan": {
+      "title": "DeliveryChallan",
+      "description": "Full or partial delivery challan linked to a POS sale invoice.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "challanNo": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "saleId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "invoiceNo": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "customerId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "deliveryType": {
+          "type": "string",
+          "enum": ["full", "partial", "reconfirm"],
+          "maxLength": 20
+        },
+        "items": {
+          "type": "array"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "deliveredByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deliveredByName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "deliveredAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopId",
+        "challanNo",
+        "saleId",
+        "invoiceNo",
+        "customerId",
+        "customerName",
+        "customerPhone",
+        "deliveryType",
+        "items",
+        "note",
+        "deliveredByUid",
+        "deliveredByName",
+        "deliveredAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PosUser": {
+      "title": "PosUser",
+      "description": "POS operator account with role, permissions, and salted password hash synced across devices.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_.\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "staff"],
+          "maxLength": 20
+        },
+        "permissions": {
+          "type": "array"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "passwordHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopId",
+        "username",
+        "name",
+        "role",
+        "permissions",
+        "active",
+        "passwordHash",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PosAuth": {
+      "title": "PosAuth",
+      "description": "Username-keyed operator credential record used to verify POS sign-in and issue Firestore operator sessions.",
+      "type": "object",
+      "properties": {
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "posUserId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_.\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "staff"],
+          "maxLength": 20
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "passwordHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shopId",
+        "posUserId",
+        "username",
+        "role",
+        "active",
+        "passwordHash",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PosSession": {
+      "title": "PosSession",
+      "description": "Device-bound active operator session verified against PosAuth credentials.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "shopId": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "posUserId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_.\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "staff"],
+          "maxLength": 20
+        },
+        "passwordHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "shopId",
+        "posUserId",
+        "username",
+        "role",
+        "passwordHash",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -649,6 +954,18 @@
       "schema": { "$ref": "#/entities/AccessRequest" },
       "description": "Pending and processed access requests from Google sign-in users."
     },
+    "/pos_users/{userId}": {
+      "schema": { "$ref": "#/entities/PosUser" },
+      "description": "POS operator accounts, roles, and granular tab permissions."
+    },
+    "/pos_auth/{username}": {
+      "schema": { "$ref": "#/entities/PosAuth" },
+      "description": "Username-keyed credential verification records for POS operator login."
+    },
+    "/pos_sessions/{uid}": {
+      "schema": { "$ref": "#/entities/PosSession" },
+      "description": "Active authenticated POS session per Firebase Auth device UID."
+    },
     "/products/{productId}": {
       "schema": { "$ref": "#/entities/BatteryProduct" },
       "description": "Battery shop inventory catalog and stock counts."
@@ -660,6 +977,10 @@
     "/sales/{saleId}": {
       "schema": { "$ref": "#/entities/SaleInvoice" },
       "description": "POS sale invoices, line items, and due payment status."
+    },
+    "/challans/{challanId}": {
+      "schema": { "$ref": "#/entities/DeliveryChallan" },
+      "description": "Delivery challans issued against POS sale invoices."
     },
     "/shop_settings/{settingId}": {
       "schema": { "$ref": "#/entities/ShopSettings" },

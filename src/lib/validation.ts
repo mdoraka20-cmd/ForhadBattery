@@ -107,7 +107,14 @@ export async function compressImageFile(file: File, maxDim = 480): Promise<strin
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, w, h);
       ctx.drawImage(img, 0, 0, w, h);
-      resolve(canvas.toDataURL('image/jpeg', 0.82));
+      let out = canvas.toDataURL('image/jpeg', 0.8);
+      if (out.length > 185000) {
+        out = canvas.toDataURL('image/jpeg', 0.6);
+      }
+      if (out.length > 185000) {
+        out = canvas.toDataURL('image/jpeg', 0.42);
+      }
+      resolve(out);
     };
     img.onerror = () => reject(new Error('বৈধ ছবি ফাইল নির্বাচন করুন।'));
     img.src = dataUrl;
